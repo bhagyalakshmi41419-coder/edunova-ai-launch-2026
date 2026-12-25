@@ -4,7 +4,7 @@ EduNova AI is a responsive AI learning and creative workspace founded by Himakar
 
 ## Included experiences
 
-- **AI workspace** — multi-chat dashboard, study/coding/writing/research modes, local chat history and chat search.
+- **AI workspace** — multi-chat dashboard with 12 specialist modes: Study, Coding, Writing, Research, Math, Language, Document, Presentation, Creative, Data, Career and Debate AI; local chat history and chat search.
 - **Nova OS** — futuristic command center with an app library, quick notes, appearance preferences and shortcuts, layered on top of the existing workspace.
 - **Nova Hub** — central launcher for Study Camera, Exam Simulator, Image Studio, Video Studio, Learning Universe, voice controls and offline tools.
 - **Workspace preferences** — Violet, Ocean and Emerald accent themes, comfortable/large/compact reading layouts, and reduced-motion preference.
@@ -30,7 +30,7 @@ EduNova AI is a responsive AI learning and creative workspace founded by Himakar
 
 ## AI configuration
 
-The chat and Study Camera routes use the OpenAI Responses API. Configure these Cloudflare Worker secrets/variables:
+The specialist chat modes and Study Camera routes use the OpenAI Responses API. The modes are focused instruction profiles over the configured model, not 12 separately trained models. Configure these Cloudflare Worker secrets/variables:
 
 - Secret: `OPENAI_API_KEY` — required for AI chat, Study Camera and image generation.
 - Variable (optional): `CHAT_MODEL` — defaults to `gpt-4.1-mini`.
