@@ -17,7 +17,24 @@ const style=document.createElement('style');style.textContent=`
 #dashCompose{display:flex;gap:8px;align-items:end}
 #dashPrompt{flex:1;min-width:0;resize:vertical;background:#1a1429;color:white;border:1px solid #49375f;border-radius:12px;padding:12px;font:inherit}
 #dashWelcome{margin:auto;text-align:center;padding:25px 5px}
-#dashWelcome h1{font-size:30px}
+#dashboard{background:radial-gradient(ellipse at 55% 0%,#302052 0%,#100c1d 52%);box-shadow:0 24px 80px #0005;border-color:#443360}
+#dashSide{background:linear-gradient(180deg,#201630,#110d20)}
+#dashMain{background:radial-gradient(ellipse at 80% 10%,#492b7033,transparent 50%)}
+#dashWelcome{max-width:660px;width:100%;padding:28px 12px}
+.nova-mark{width:76px;height:76px;display:grid;place-items:center;margin:0 auto 22px;border-radius:25px;font-size:40px;color:white;background:linear-gradient(145deg,#b794ff,#7446df 55%,#3c9fce);box-shadow:0 0 48px #8d5bff66;animation:novaFloat 4s ease-in-out infinite}
+.nova-kicker{font-size:11px;font-weight:800;letter-spacing:2px;color:#bfa8ff}
+#dashWelcome h1{font-size:clamp(28px,4vw,46px);letter-spacing:-1.5px;margin:12px 0;background:linear-gradient(100deg,#fff,#cbb7ff,#83d7ed);color:transparent;background-clip:text}
+#dashWelcome p{color:#c0b4d3;line-height:1.6;max-width:460px;margin:0 auto 22px}
+#dashModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:480px;margin:20px auto 0}
+#dashModes button{padding:16px 10px;background:linear-gradient(135deg,#2d2146,#19132b);border:1px solid #4b386a;border-radius:15px;font-weight:650;transition:transform .2s,border-color .2s}
+#dashModes button:hover{transform:translateY(-3px);border-color:#ad8aff}
+#dashCompose{padding:10px;border:1px solid #554174;border-radius:17px;background:#1b142c;box-shadow:0 8px 30px #0004}
+#dashCompose textarea{border:0;background:transparent;outline:none}
+#dashCompose button,#dashNew{background:linear-gradient(135deg,#986bff,#6542cf);border:0;color:white;font-weight:700}
+#dashTabs{padding-bottom:10px;border-bottom:1px solid #392c50}
+#dashHistory button{background:transparent}
+@keyframes novaFloat{50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.nova-mark{animation:none}#dashModes button{transition:none}}
 #dashModes{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:16px}
 #dashToggle{display:none}
 #dashStatus{font-size:12px;color:#b8a9d0}
@@ -36,7 +53,7 @@ function render(){
  $('tabList').replaceChildren();$('dashHistory').replaceChildren();
  chats.forEach(x=>{const pick=()=>{active=x.id;render();root.classList.remove('sideopen')};$('tabList').append(button(x.title.slice(0,20),pick,x===c));$('dashHistory').append(button(x.title,pick,x===c));});
  const area=$('dashMessages');area.replaceChildren();
- if(!c.messages.length){const w=document.createElement('div');w.id='dashWelcome';w.innerHTML='<h1>Welcome to EduNova</h1><p>Choose your AI assistant and start a conversation.</p><div id="dashModes"></div>';area.append(w);['Study AI','Coding AI','Writing AI','Research AI'].forEach(m=>$('dashModes').append(button(m,()=>{c.mode=m;save();render()},c.mode===m)));}
+ if(!c.messages.length){const w=document.createElement('div');w.id='dashWelcome';w.innerHTML='<div class="nova-mark" aria-hidden="true">✦</div><div class="nova-kicker">EDUNOVA · AI LEARNING SPACE</div><h1>What will you learn today?</h1><p>Explore subjects, write code, research ideas and learn at your own pace.</p><div id="dashModes"></div>';area.append(w);['Study AI','Coding AI','Writing AI','Research AI'].forEach(m=>$('dashModes').append(button(m,()=>{c.mode=m;save();render()},c.mode===m)));}
  else c.messages.forEach(m=>{const d=document.createElement('div');d.className='message '+m.role;d.textContent=m.content;area.append(d)});
  const mode=document.createElement('select');mode.id='dashMode';['Study AI','Coding AI','Writing AI','Research AI'].forEach(m=>{const o=document.createElement('option');o.textContent=m;o.selected=m===c.mode;mode.append(o)});mode.onchange=()=>{c.mode=mode.value;save();render()};$('dashStatus').replaceChildren(mode);if(c.busy)$('dashStatus').append(' Thinking…');$('dashCompose').querySelector('button').disabled=!!c.busy;area.scrollTop=area.scrollHeight;
 }
