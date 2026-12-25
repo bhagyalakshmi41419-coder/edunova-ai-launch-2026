@@ -1,4 +1,12 @@
-const ALLOWED_MODES = new Set(["Study AI", "Coding AI", "Writing AI", "Research AI"]);
+
+const MODEL = "gpt-6-luna";
+
+const MODE_INSTRUCTIONS = {
+  study: "You are EduNova Study AI. Teach clearly, explain concepts step by step, and use student-friendly examples.",
+  coding: "You are EduNova Coding AI. Help with programming, debugging, and explaining code.",
+  writing: "You are EduNova Writing AI. Help create clear, original, well-structured writing.",
+  research: "You are EduNova Research AI. Give balanced, well-organized answers and distinguish facts from uncertainty."
+};
 
 export default {
   async fetch(request, env) {
@@ -8,73 +16,127 @@ export default {
       return env.ASSETS.fetch(request);
     }
 
-    if (request.method !== "POST") {
-      return Response.json({ error: "Method not allowed." }, { status: 405 });
+    const origin = request.headers.get("Origin");
+
+    if (origin && origin !== url.origin) {
+      return Response.json({ error: "Origin not allowed." }, { status: 403 });
     }
 
-    if (!env.GEMINI_API_KEY) {
-      return Response.json({ error: "AI service is not configured. Add the GEMINI_API_KEY secret in Cloudflare." }, { status: 500 });
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "Access-Control-Allow-Origin": url.origin,
+          "Access-Control-Allow-Methods": "POST, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type"
+        }
+      });
+    }
+
+    const headers = {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": url.origin
+    };
+
+    if (request.method !== "POST") {
+      return Response.json(
+        { error: "Method not allowed." },
+        { status: 405, headers }
+      );
+    }
+
+    if (!env.OPENAI_API_KEY) {
+      return Response.json(
+        { error: "OpenAI API key is not configured." },
+        { status: 500, headers }
+      );
     }
 
     try {
       const body = await request.json();
-      const mode = ALLOWED_MODES.has(body.mode) ? body.mode : "Study AI";
-      if (!Array.isArray(body.messages) || body.messages.length === 0) {
-        return Response.json({ error: "Please enter a message." }, { status: 400 });
+      const mode = body.mode || "study";
+      const messages = body.messages;
+
+      if (!MODE_INSTRUCTIONS[mode]) {
+        return Response.json(
+          { error: "Invalid AI mode." },
+          { status: 400, headers }
+        );
       }
 
-      const contents = body.messages.slice(-12)
-        .filter(m => m && ["user", "assistant"].includes(m.role) &&
-          typeof m.content === "string" && m.content.trim())
-        .map(m => ({
-          role: m.role === "assistant" ? "model" : "user",
-          parts: [{ text: m.content.slice(0, 8000) }]
-        }));
-
-      if (!contents.length || contents[contents.length - 1].role !== "user") {
-        return Response.json({ error: "Invalid conversation." }, { status: 400 });
+      if (!Array.isArray(messages) || messages.length === 0 ||
+          messages.length > 30) {
+        return Response.json(
+          { error: "Invalid message history." },
+          { status: 400, headers }
+        );
       }
 
-      const modeInstructions = {
-        "Study AI": "Teach step by step, explain concepts simply, use examples, and help the learner understand rather than only memorise.",
-        "Coding AI": "Help with programming concepts, code, debugging, and safe software development. Explain code clearly.",
-        "Writing AI": "Help plan, draft, edit, and improve writing while preserving the user's intended meaning and voice.",
-        "Research AI": "Give balanced, structured explanations. Distinguish established facts from uncertainty and suggest useful search terms when current sources are needed."
-      };
+      const input = messages.map(message => {
+        if (!["user", "assistant"].includes(message.role) ||
+            typeof message.content !== "string" ||
+            !message.content.trim() ||
+            message.content.length > 10000) {
+          throw new Error("Invalid message format.");
+        }
 
-      const result = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        return {
+          role: message.role,
+          content: message.content
+        };
+      });
+
+      const apiResponse = await fetch(
+        "https://api.openai.com/v1/responses",
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "x-goog-api-key": env.GEMINI_API_KEY
+            "Authorization": `Bearer ${env.OPENAI_API_KEY}`
           },
           body: JSON.stringify({
-            systemInstruction: {
-              parts: [{
-                text: `You are EduNova AI, a helpful, safe educational assistant. Current mode: ${mode}. ${modeInstructions[mode]} Be accurate, respectful, age-appropriate, and transparent when uncertain. Do not claim to have browsed the web unless browsing is actually available.`
-              }]
-            },
-            contents,
-            generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
+            model: MODEL,
+            instructions: MODE_INSTRUCTIONS[mode],
+            input,
+            max_output_tokens: 2000
           })
         }
       );
 
-      const data = await result.json();
-      if (!result.ok) {
-        // Do not expose provider response details or credentials to the browser.
-        return Response.json({ error: "The AI provider could not complete the request. Check your API key and provider quota." }, { status: 502 });
+      const result = await apiResponse.json();
+
+      if (!apiResponse.ok) {
+        console.error("OpenAI API error:", apiResponse.status, result);
+        return Response.json(
+          { error: "OpenAI could not complete the request. Check API access, model availability, and billing." },
+          { status: 502, headers }
+        );
       }
 
-      const reply = data.candidates?.[0]?.content?.parts
-        ?.map(part => part.text || "").join("").trim();
+      const reply = (result.output || [])
+        .filter(item => item.type === "message")
+        .flatMap(item => item.content || [])
+        .filter(item => item.type === "output_text")
+        .map(item => item.text)
+        .join("\n");
 
-      if (!reply) return Response.json({ error: "The AI returned an empty response. Please try again." }, { status: 502 });
-      return Response.json({ reply });
-    } catch {
-      return Response.json({ error: "Something went wrong while processing your message." }, { status: 500 });
+      if (!reply) {
+        return Response.json(
+          { error: "OpenAI returned an empty response." },
+          { status: 502, headers }
+        );
+      }
+
+      return Response.json({ reply }, { headers });
+
+    } catch (error) {
+      console.error("EduNova Worker error:", error.message);
+
+      return Response.json(
+        { error: "Unable to process your request." },
+        { status: 500, headers }
+      );
     }
   }
 };
+     
