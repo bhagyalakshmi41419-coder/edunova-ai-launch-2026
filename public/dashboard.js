@@ -33,6 +33,14 @@ const style=document.createElement('style');style.textContent=`
 #dashCompose button,#dashNew{background:linear-gradient(135deg,#986bff,#6542cf);border:0;color:white;font-weight:700}
 #dashTabs{padding-bottom:10px;border-bottom:1px solid #392c50}
 #dashHistory button{background:transparent}
+#novaIdeas{margin:22px auto 0;color:#c8b8e4;font-size:12px}#novaPrompts{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:9px}#novaPrompts button{font-size:11px;border-radius:99px;background:#201833;color:#d8c9f5;padding:8px 12px}
+#dashModes button,#novaPrompts button,#dashNew,#dashCompose button{transition:transform .18s,box-shadow .18s,background .18s}
+#dashModes button:active,#novaPrompts button:active,#dashNew:active,#dashCompose button:active{transform:scale(.96)}
+#dashModes button:hover,#dashNew:hover,#dashCompose button:hover{box-shadow:0 5px 22px #9166ff55}
+#dashCompose:focus-within{border-color:#b699ff;box-shadow:0 0 0 3px #9467ff33}
+#dashMessages .message{animation:novaAppear .22s ease-out}
+@keyframes novaAppear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#dashMessages .message,#dashModes button,#novaPrompts button,#dashNew,#dashCompose button{animation:none;transition:none}}
 @keyframes novaFloat{50%{transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){.nova-mark{animation:none}#dashModes button{transition:none}}
 #dashModes{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:16px}
@@ -53,7 +61,7 @@ function render(){
  $('tabList').replaceChildren();$('dashHistory').replaceChildren();
  chats.forEach(x=>{const pick=()=>{active=x.id;render();root.classList.remove('sideopen')};$('tabList').append(button(x.title.slice(0,20),pick,x===c));$('dashHistory').append(button(x.title,pick,x===c));});
  const area=$('dashMessages');area.replaceChildren();
- if(!c.messages.length){const w=document.createElement('div');w.id='dashWelcome';w.innerHTML='<div class="nova-mark" aria-hidden="true">✦</div><div class="nova-kicker">EDUNOVA · AI LEARNING SPACE</div><h1>What will you learn today?</h1><p>Explore subjects, write code, research ideas and learn at your own pace.</p><div id="dashModes"></div>';area.append(w);['Study AI','Coding AI','Writing AI','Research AI'].forEach((m,i)=>{const b=button(['📚','💻','✍️','🔎'][i]+'  '+m,()=>{c.mode=m;save();render()},c.mode===m);b.title=['Understand subjects','Learn and debug code','Improve your writing','Explore topics'][i];$('dashModes').append(b)});}
+ if(!c.messages.length){const w=document.createElement('div');w.id='dashWelcome';w.innerHTML='<div class="nova-mark" aria-hidden="true">✦</div><div class="nova-kicker">EDUNOVA · AI LEARNING SPACE</div><h1>What will you learn today?</h1><p>Explore subjects, write code, research ideas and learn at your own pace.</p><div id="dashModes"></div><div id="novaIdeas"><span>✨ Try a quick start</span><div id="novaPrompts"></div></div>';area.append(w);['Study AI','Coding AI','Writing AI','Research AI'].forEach((m,i)=>{const b=button(['📚','💻','✍️','🔎'][i]+'  '+m,()=>{c.mode=m;save();render()},c.mode===m);b.title=['Understand subjects','Learn and debug code','Improve your writing','Explore topics'][i];$('dashModes').append(b)}); ['Explain a difficult topic simply','Quiz me on a subject','Help me write a story'].forEach(t=>{const b=button(t,()=>{$('dashPrompt').value=t;$('dashPrompt').focus()});$('novaPrompts').append(b)});}
  else c.messages.forEach(m=>{const d=document.createElement('div');d.className='message '+m.role;d.textContent=m.content;area.append(d)});
  const mode=document.createElement('select');mode.id='dashMode';['Study AI','Coding AI','Writing AI','Research AI'].forEach(m=>{const o=document.createElement('option');o.textContent=m;o.selected=m===c.mode;mode.append(o)});mode.onchange=()=>{c.mode=mode.value;save();render()};$('dashStatus').replaceChildren(mode);if(c.busy)$('dashStatus').append(' Thinking…');$('dashCompose').querySelector('button').disabled=!!c.busy;area.scrollTop=area.scrollHeight;
 }
