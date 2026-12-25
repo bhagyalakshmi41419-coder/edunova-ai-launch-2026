@@ -5,6 +5,7 @@ EduNova AI is a responsive AI learning and creative workspace founded by Himakar
 ## Included experiences
 
 - **AI workspace** — multi-chat dashboard, study/coding/writing/research modes, local chat history and chat search.
+- **Nova OS** — futuristic command center with an app library, quick notes, appearance preferences and shortcuts, layered on top of the existing workspace.
 - **Nova Hub** — central launcher for Study Camera, Exam Simulator, Image Studio, Video Studio, Learning Universe, voice controls and offline tools.
 - **Workspace preferences** — Violet, Ocean and Emerald accent themes, comfortable/large/compact reading layouts, and reduced-motion preference.
 - **Conversation portability** — export chat history as JSON and import a validated backup. Imports are merged with existing chats rather than replacing them.
