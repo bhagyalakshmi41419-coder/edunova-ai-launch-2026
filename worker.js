@@ -200,8 +200,9 @@ async function studio(request, env, url) {
   const fail = (error,status=400)=>Response.json({error},{status,headers});
   if(request.method!=="POST") return fail("Method not allowed",405);
   if(request.headers.get("Origin")!==url.origin) return fail("Origin not allowed",403);
+  if(!request.headers.get("Content-Type")?.toLowerCase().includes("application/json")) return fail("Content-Type must be application/json.",415);
   try {
-    const body=await request.json();
+    const body=await readJsonLimited(request,12000);
     const prompt=typeof body.prompt==="string"?body.prompt.trim():"";
     if(!prompt || prompt.length>3000) return fail("Enter a prompt of up to 3000 characters.");
     if(url.pathname==="/api/studio/image"){
@@ -224,13 +225,17 @@ async function studio(request, env, url) {
       return Response.json({video:d.video_url},{headers});
     }
     return fail("Unknown tool",404);
-  }catch(e){return fail("Unable to generate media. Check provider configuration.",502)}
+  }catch(e){
+    if(e instanceof RequestBodyError) return fail(e.message,e.status);
+    return fail("Unable to generate media. Check provider configuration.",502);
+  }
 }
 
 async function studyCamera(request, env, url) {
   const fail=(error,status=400)=>Response.json({error},{status,headers:{"Cache-Control":"no-store"}});
   if(request.method!=="POST") return fail("Method not allowed",405);
   if(request.headers.get("Origin")!==url.origin) return fail("Origin not allowed",403);
+  if(!request.headers.get("Content-Type")?.toLowerCase().includes("application/json")) return fail("Content-Type must be application/json.",415);
   if(!env.OPENAI_API_KEY) return fail("AI service is not configured.",503);
   try {
     const raw=await readTextLimited(request,3000000);
