@@ -1,5 +1,5 @@
 
-const MODEL = "gpt-6-luna";
+const MODEL = "gpt-4.1-mini";
 
 const MODE_INSTRUCTIONS = {
   study: "You are EduNova Study AI. Teach clearly, explain concepts step by step, and use student-friendly examples.",
@@ -99,10 +99,13 @@ export default {
             "Authorization": `Bearer ${env.OPENAI_API_KEY}`
           },
           body: JSON.stringify({
-            model: MODEL,
+            model: env.CHAT_MODEL || MODEL,
+            tools: [{ type: "web_search_preview", search_context_size: "low" }],
+            tool_choice: "auto",
+            store: false,
             instructions: MODE_INSTRUCTIONS[mode],
             input,
-            max_output_tokens: 2000
+            max_output_tokens: 1200
           })
         }
       );
