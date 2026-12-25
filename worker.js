@@ -1,3 +1,38 @@
+class RequestBodyError extends Error {
+  constructor(message, status) { super(message); this.status = status; }
+}
+async function readTextLimited(request, maxBytes) {
+  const declared = Number(request.headers.get("content-length") || 0);
+  if (declared > maxBytes) throw new RequestBodyError("Request body is too large.", 413);
+  if (!request.body) throw new RequestBodyError("Request body is required.", 400);
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new RequestBodyError("Request body is too large.", 413);
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return new TextDecoder().decode(bytes);
+}
+async function readJsonLimited(request, maxBytes) {
+  const raw = await readTextLimited(request, maxBytes);
+  try { return JSON.parse(raw); }
+  catch { throw new RequestBodyError("Invalid JSON request body.", 400); }
+}
+
 
 const MODEL = "gpt-4.1-mini";
 
@@ -47,6 +82,10 @@ export default {
       );
     }
 
+    if (!request.headers.get("Content-Type")?.toLowerCase().includes("application/json")) {
+      return Response.json({ error: "Content-Type must be application/json." }, { status: 415, headers });
+    }
+
     if (!env.OPENAI_API_KEY) {
       return Response.json(
         { error: "OpenAI API key is not configured." },
@@ -55,7 +94,7 @@ export default {
     }
 
     try {
-      const body = await request.json();
+      const body = await readJsonLimited(request, 350000);
       const mode = String(body.mode || "study")
   .toLowerCase()
   .replace(/\s*ai$/, "")
@@ -70,7 +109,7 @@ export default {
       }
 
       if (!Array.isArray(messages) || messages.length === 0 ||
-          messages.length > 30) {
+          messages.length > 20) {
         return Response.json(
           { error: "Invalid message history." },
           { status: 400, headers }
@@ -81,8 +120,8 @@ export default {
         if (!["user", "assistant"].includes(message.role) ||
             typeof message.content !== "string" ||
             !message.content.trim() ||
-            message.content.length > 10000) {
-          throw new Error("Invalid message format.");
+            message.content.length > 8000) {
+          throw new RequestBodyError("Invalid message format.", 400);
         }
 
         return {
@@ -90,6 +129,11 @@ export default {
           content: message.content
         };
       });
+
+      const totalChars = input.reduce((sum, message) => sum + message.content.length, 0);
+      if (totalChars > 30000) {
+        return Response.json({ error: "Please shorten this conversation before sending." }, { status: 413, headers });
+      }
 
       const apiResponse = await fetch(
         "https://api.openai.com/v1/responses",
@@ -114,7 +158,7 @@ export default {
       const result = await apiResponse.json();
 
       if (!apiResponse.ok) {
-        console.error("OpenAI API error:", apiResponse.status, result);
+        console.error(JSON.stringify({ message: "OpenAI API request failed", upstreamStatus: apiResponse.status }));
         return Response.json(
           { error: "OpenAI could not complete the request. Check API access, model availability, and billing." },
           { status: 502, headers }
@@ -138,8 +182,10 @@ export default {
       return Response.json({ reply }, { headers });
 
     } catch (error) {
-      console.error("EduNova Worker error:", error.message);
-
+      if (error instanceof RequestBodyError) {
+        return Response.json({ error: error.message }, { status: error.status, headers });
+      }
+      console.error(JSON.stringify({ message: "EduNova Worker request failed", error: error instanceof Error ? error.message : "Unknown error" }));
       return Response.json(
         { error: "Unable to process your request." },
         { status: 500, headers }
@@ -187,8 +233,7 @@ async function studyCamera(request, env, url) {
   if(request.headers.get("Origin")!==url.origin) return fail("Origin not allowed",403);
   if(!env.OPENAI_API_KEY) return fail("AI service is not configured.",503);
   try {
-    const raw=await request.text();
-    if(raw.length>3000000) return fail("Image too large.",413);
+    const raw=await readTextLimited(request,3000000);
     const {image,question}=JSON.parse(raw);
     if(typeof image!=="string" || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image)) return fail("Choose a JPG, PNG or WebP image.");
     if(typeof question!=="string" || question.length>1000) return fail("Invalid question.");
@@ -198,5 +243,8 @@ async function studyCamera(request, env, url) {
     const reply=(d.output||[]).filter(x=>x.type==="message").flatMap(x=>x.content||[]).filter(x=>x.type==="output_text").map(x=>x.text).join("\n");
     if(!reply) return fail("No explanation returned.",502);
     return Response.json({reply},{headers:{"Cache-Control":"no-store"}});
-  } catch {return fail("Unable to process the image.",502)}
+  } catch (error) {
+    if (error instanceof RequestBodyError) return fail(error.message,error.status);
+    return fail("Unable to process the image.",502);
+  }
 }
