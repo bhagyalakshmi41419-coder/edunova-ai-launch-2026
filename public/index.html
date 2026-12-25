@@ -26,7 +26,24 @@
     .chat-shell{border:1px solid var(--line);background:#100c1d;border-radius:20px;overflow:hidden;box-shadow:0 18px 70px #0005}.conversation{display:none;max-height:460px;overflow:auto;padding:22px;gap:16px;flex-direction:column}.message{max-width:86%;padding:13px 16px;border-radius:16px;line-height:1.55;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.message.user{align-self:flex-end;background:linear-gradient(135deg,#7650dc,#6240bc);border-bottom-right-radius:5px}.message.assistant{align-self:flex-start;background:#211a32;border:1px solid #332849;border-bottom-left-radius:5px}.message.error{border-color:#8d454f;color:#ffc5ca}
     .composer{padding:14px;display:flex;align-items:flex-end;gap:10px}.composer textarea{flex:1;resize:none;min-height:52px;max-height:150px;padding:15px 16px;color:var(--text);background:#1a1429;border:1px solid #382d51;border-radius:14px;outline:none}.composer textarea:focus{border-color:#9b72ff}.send{width:52px;height:52px;border:0;border-radius:14px;color:white;background:linear-gradient(145deg,#a17cff,#7049df);font-size:20px;cursor:pointer}.send:disabled{opacity:.5;cursor:wait}.hint{text-align:center;color:#776d8c;font-size:11px;padding:0 12px 13px}.welcome{padding:0 20px 20px;text-align:center;color:#9488aa;font-size:12px}
     footer{text-align:center;color:#756b87;font-size:12px;padding:30px 0 4px}footer strong{color:#b9a9d8;font-weight:600}
-    @media(max-width:720px){.app{padding:16px}.mode-grid{grid-template-columns:repeat(2,1fr)}main{margin-top:42px}.message{max-width:94%}.status{font-size:10px}.composer{padding:10px}}
+
+    .offline-pill{display:inline-flex;align-items:center;gap:7px;margin:18px auto 0;padding:7px 11px;border:1px solid #315b50;border-radius:99px;background:#10251f;color:#9ce6c5;font-size:11px}
+    .offline-pill i{width:7px;height:7px;background:#65d6a4;border-radius:50%;display:inline-block}
+    .tool-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 14px}
+    .tool-tab{border:1px solid var(--line);background:#171128;color:var(--text);border-radius:12px;padding:10px 14px;font-size:12px;font-weight:700;cursor:pointer}
+    .tool-tab.active{border-color:#9671ff;background:#21183a}
+    .offline-panel{display:none;border:1px solid var(--line);background:#100c1d;border-radius:18px;padding:18px;margin:0 0 22px}
+    .offline-panel.show{display:block}
+    .offline-panel h2{font-size:18px;margin:0 0 7px}
+    .offline-panel p{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 14px}
+    .offline-row{display:flex;gap:9px;flex-wrap:wrap}
+    .offline-panel input,.offline-panel textarea,.offline-panel select{min-width:0;flex:1;padding:12px 13px;color:var(--text);background:#1a1429;border:1px solid #382d51;border-radius:12px;outline:none}
+    .offline-panel textarea{width:100%;min-height:100px;resize:vertical}
+    .offline-action{border:0;border-radius:12px;padding:11px 15px;color:white;background:linear-gradient(145deg,#a17cff,#7049df);font-weight:700;cursor:pointer}
+    .art-canvas-wrap{margin-top:14px;background:#080711;border:1px solid #382d51;border-radius:14px;overflow:hidden}
+    #artCanvas{display:block;width:100%;height:auto;aspect-ratio:16/10}
+    .offline-note{font-size:11px;color:#9a8eae;margin-top:10px}
+\n    @media(max-width:720px){.app{padding:16px}.mode-grid{grid-template-columns:repeat(2,1fr)}main{margin-top:42px}.message{max-width:94%}.status{font-size:10px}.composer{padding:10px}}
     @media(max-width:420px){.brand{font-size:16px}.logo{width:34px;height:34px}.hero p{font-size:13px}.mode{padding:12px}}
   </style>
 </head>
@@ -42,7 +59,40 @@
       <h1>How can I help you today?</h1>
       <p>Learn smarter. Explore further. Achieve more.</p>
     </section>
-    <section class="mode-grid" aria-label="Choose an assistant mode">
+
+    <div class="offline-pill"><i></i><span id="connectionStatus">Offline tools ready on this device</span></div>
+    <div class="tool-tabs" style="margin-top:22px">
+      <button class="tool-tab active" data-panel="studyTools">📘 Offline Study Kit</button>
+      <button class="tool-tab" data-panel="artTools">🎨 Offline Art Studio</button>
+    </div>
+    <section class="offline-panel show" id="studyTools">
+      <h2>Offline Study Kit</h2>
+      <p>Works without internet. Save your own revision notes on this device and use the quick study prompts.</p>
+      <textarea id="offlineNotes" placeholder="Write or paste your revision notes here..."></textarea>
+      <div class="offline-row" style="margin-top:9px">
+        <button class="offline-action" id="saveNotes">Save notes on this device</button>
+        <button class="tool-tab" id="loadNotes">Load saved notes</button>
+        <button class="tool-tab" id="clearNotes">Clear</button>
+      </div>
+      <div class="offline-note" id="notesStatus">Notes stay in this browser on this device.</div>
+    </section>
+    <section class="offline-panel" id="artTools">
+      <h2>Offline Art Studio</h2>
+      <p>Create downloadable abstract artwork locally, without an account, API key, or internet connection. This is a procedural art maker, not an AI image model.</p>
+      <div class="offline-row">
+        <input id="artPrompt" type="text" placeholder="Describe your artwork (e.g. neon galaxy over mountains)">
+        <select id="artStyle" aria-label="Art style">
+          <option value="cosmic">Cosmic</option><option value="sunset">Sunset</option><option value="nature">Nature</option><option value="neon">Neon abstract</option>
+        </select>
+        <button class="offline-action" id="makeArt">Create image</button>
+      </div>
+      <div class="art-canvas-wrap"><canvas id="artCanvas" width="1200" height="750" aria-label="Generated offline artwork"></canvas></div>
+      <div class="offline-row" style="margin-top:10px">
+        <button class="tool-tab" id="downloadArt">↓ Download PNG</button>
+        <span class="offline-note" id="artStatus">Your artwork is created on this device.</span>
+      </div>
+    </section>
+\n    <section class="mode-grid" aria-label="Choose an assistant mode">
       <button class="mode active" data-mode="Study AI"><span class="emoji">📚</span><strong>Study AI</strong><small>Understand any subject</small></button>
       <button class="mode" data-mode="Coding AI"><span class="emoji">💻</span><strong>Coding AI</strong><small>Learn and debug code</small></button>
       <button class="mode" data-mode="Writing AI"><span class="emoji">✍️</span><strong>Writing AI</strong><small>Improve your writing</small></button>
@@ -128,7 +178,53 @@
   });
 })();
 
-  let installPrompt = null;
+
+  // Offline utilities: notes are stored locally and artwork is drawn entirely on-device.
+  const statusLine = document.getElementById("connectionStatus");
+  function updateConnection() { statusLine.textContent = navigator.onLine ? "Online · offline tools are still available" : "Offline · local tools are ready"; }
+  window.addEventListener("online", updateConnection); window.addEventListener("offline", updateConnection); updateConnection();
+  document.querySelectorAll(".tool-tab[data-panel]").forEach(tab => tab.addEventListener("click", () => {
+    document.querySelectorAll(".tool-tab[data-panel]").forEach(t => t.classList.toggle("active", t === tab));
+    document.querySelectorAll(".offline-panel").forEach(panel => panel.classList.toggle("show", panel.id === tab.dataset.panel));
+  }));
+  const notesBox = document.getElementById("offlineNotes"), notesStatus = document.getElementById("notesStatus");
+  document.getElementById("saveNotes").addEventListener("click", () => {
+    try { localStorage.setItem("edunova-offline-notes-v1", notesBox.value); notesStatus.textContent = "Saved on this device."; }
+    catch { notesStatus.textContent = "Could not save. Check browser storage settings."; }
+  });
+  document.getElementById("loadNotes").addEventListener("click", () => {
+    notesBox.value = localStorage.getItem("edunova-offline-notes-v1") || "";
+    notesStatus.textContent = notesBox.value ? "Saved notes loaded." : "No saved notes found yet.";
+  });
+  document.getElementById("clearNotes").addEventListener("click", () => { notesBox.value = ""; notesStatus.textContent = "Editor cleared. Saved copy is unchanged."; });
+  const canvas = document.getElementById("artCanvas"), ctx = canvas.getContext("2d");
+  function hashText(value) { let h=2166136261; for (let i=0;i<value.length;i++) { h^=value.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+  function seeded(seed) { let s=seed||1; return () => { s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+  function createArt() {
+    const prompt = document.getElementById("artPrompt").value.trim() || "EduNova dreamscape";
+    const style = document.getElementById("artStyle").value;
+    const rand = seeded(hashText(prompt+style));
+    const palettes = {cosmic:["#080b2d","#45206f","#b04ee8","#3ed9ef"],sunset:["#34134e","#a43e68","#f58a55","#ffd68b"],nature:["#082f35","#16735f","#73b66b","#d6d88c"],neon:["#100c2c","#4722a5","#ed3bb4","#48e4ef"]};
+    const colors=palettes[style]; const grad=ctx.createLinearGradient(0,0,1200,750);
+    grad.addColorStop(0,colors[0]); grad.addColorStop(.52,colors[1]); grad.addColorStop(1,colors[2]);
+    ctx.fillStyle=grad;ctx.fillRect(0,0,1200,750);
+    for(let i=0;i<95;i++){const x=rand()*1200,y=rand()*540,r=rand()*3+1;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=colors[3];ctx.globalAlpha=rand()*.75+.15;ctx.fill();}
+    ctx.globalAlpha=1;
+    for(let i=0;i<7;i++){const x=rand()*1200,y=rand()*500,r=50+rand()*170,g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,colors[3]+"bb");g.addColorStop(1,colors[3]+"00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+    ctx.beginPath();ctx.moveTo(0,590);
+    for(let x=0;x<=1200;x+=30){const y=490+Math.sin(x/95+rand()*1.2)*65+rand()*95;ctx.lineTo(x,y);}
+    ctx.lineTo(1200,750);ctx.lineTo(0,750);ctx.closePath();ctx.fillStyle="#080817";ctx.globalAlpha=.88;ctx.fill();ctx.globalAlpha=1;
+    for(let i=0;i<4;i++){const y=610+i*35;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(300,y-55-rand()*30,700,y+50,1200,y-20);ctx.strokeStyle=colors[3];ctx.globalAlpha=.18;ctx.lineWidth=3;ctx.stroke();}
+    ctx.globalAlpha=1;
+    ctx.fillStyle="#ffffff";ctx.font="600 26px system-ui";ctx.globalAlpha=.78;ctx.fillText("EDUNOVA  /  "+prompt.slice(0,52).toUpperCase(),48,690);ctx.globalAlpha=1;
+    document.getElementById("artStatus").textContent="Created locally · "+style+" style · PNG ready";
+  }
+  document.getElementById("makeArt").addEventListener("click",createArt);
+  document.getElementById("downloadArt").addEventListener("click",() => {
+    const link=document.createElement("a");link.download="edunova-artwork.png";link.href=canvas.toDataURL("image/png");link.click();
+  });
+  createArt();
+\n  let installPrompt = null;
   const installButton = document.getElementById("installApp");
   const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
