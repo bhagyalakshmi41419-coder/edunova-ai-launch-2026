@@ -1,45 +1,56 @@
-# EduNova AI — Complete starter package
+# EduNova AI
 
-A static, responsive AI chat website with a Cloudflare Worker backend and Gemini API connection.
+EduNova AI is a responsive learning workspace with an AI tutor, multi-chat dashboard, study tools, voice input/output, image-generation integration, and optional video-provider integration.
 
-## Included files
+Founded by Himakarthik Saladagu.
 
-- `public/index.html` — complete responsive website and chat interface
-- `worker.js` — secure server-side Gemini API integration
+## Project structure
+
+- `public/index.html` — responsive home page and app shell
+- `public/dashboard.js` — multi-chat workspace and local chat history
+- `public/studio.js` — voice controls and image/video studio interface
+- `public/study-camera.js` — photo-based study help
+- `public/exam.js` and `public/universe.js` — additional learning features
+- `public/manifest.webmanifest` and `public/sw.js` — installable PWA and offline asset caching
+- `worker.js` — server-side AI API routes
 - `wrangler.jsonc` — Cloudflare Worker and static asset configuration
 
-## Before deploying
+## AI configuration
 
-1. Create a **new private backup** of your current GitHub repository or download its current files.
-2. In your GitHub repository, upload this package's files while keeping the folder structure:
-   - `public/index.html`
-   - `worker.js`
-   - `wrangler.jsonc`
-3. In Cloudflare, open the `edunova-ai-v2` Worker and add a secret:
-   - Name: `GEMINI_API_KEY`
-   - Value: your replacement Gemini API key
-4. Never put the API key in `index.html`, `worker.js`, `wrangler.jsonc`, or GitHub.
-5. Deploy using the repository's configured Cloudflare build/deploy process.
+The chat and Study Camera routes use the OpenAI Responses API. Configure these Cloudflare Worker secrets/variables:
 
-## Expected deployment settings
+- Secret: `OPENAI_API_KEY` — required for AI chat, Study Camera, and image generation.
+- Variable (optional): `CHAT_MODEL` — defaults to `gpt-4.1-mini`.
+- Variable (optional): `IMAGE_MODEL` — defaults to `gpt-image-1`.
 
-- Deploy command: `npx wrangler deploy`
-- Root directory: `/`
-- Worker entry point: `worker.js`
-- Static assets directory: `public`
+Video generation is optional and requires:
 
-## Important
+- `VIDEO_API_URL` — HTTPS endpoint for a compatible video provider.
+- `VIDEO_API_KEY` — provider credential.
 
-- This package does not contain an API key.
-- Use a newly generated key if an earlier key was pasted into a chat or committed to a repository. Revoke the exposed key.
-- API availability, quotas, model access, and billing depend on the Google AI account. Do not promise unlimited usage.
-- The chat history is stored only in the current browser's local storage. It is not a cloud account or cross-device sync.
-- Before sharing the site publicly, add authentication, abuse protection/rate limits, privacy information, and usage controls. A public API endpoint can otherwise be abused and consume quota.
-- Account age and billing requirements may apply; have a parent/guardian help with any account or billing setup where required.
+Never put API keys in browser code, public files, or Git commits. API availability, model access, quotas, and billing depend on the provider account. Do not promise unlimited usage.
+
+## Deploying with Cloudflare
+
+1. Connect this repository to the Cloudflare Workers deployment workflow, or deploy with Wrangler.
+2. Set the Worker entry point to `worker.js` and static assets directory to `public`.
+3. Add the required secrets in the Cloudflare Worker settings.
+4. Deploy and test the homepage plus `/api/chat`, Study Camera, and any configured studio endpoints.
+
+The expected Wrangler command is `npx wrangler deploy`.
+
+## Important product notes
+
+- Chat history and the dashboard's chat backups are stored/handled in the browser on the current device. Export a JSON backup from the dashboard before clearing browser data.
+- The offline art maker creates procedural artwork locally; it is not an offline AI image model.
+- Video generation remains unavailable until a compatible provider is configured.
+- Before opening the service to a large public audience, add authentication or abuse protection, server-side rate limits, usage controls, and a clear privacy policy. A public unauthenticated AI endpoint can be abused and incur API costs.
+- Account age and billing requirements may apply. Have a parent or guardian help with account or billing setup where required.
 
 ## Troubleshooting
 
-- `AI service is not configured`: confirm the Cloudflare secret is named exactly `GEMINI_API_KEY`.
-- `AI provider could not complete the request`: check that the key is active, the selected model is available to the account, and quota is available.
-- `404` at the homepage: confirm `public/index.html` was uploaded and the deployment completed.
-- `500` or `502` at `/api/chat`: inspect Cloudflare Worker logs, but never share secret values.
+- `AI service is not configured`: verify that `OPENAI_API_KEY` is set as a Worker secret.
+- AI request errors: check the key, model access, account quota, and Worker logs. Never share secret values.
+- Homepage not found: verify `public/index.html` is included in the deployment.
+- Image generation errors: check image model access and billing.
+- Video generation unavailable: configure both video-provider settings.
