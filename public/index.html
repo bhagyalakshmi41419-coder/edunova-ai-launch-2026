@@ -43,7 +43,8 @@
     .art-canvas-wrap{margin-top:14px;background:#080711;border:1px solid #382d51;border-radius:14px;overflow:hidden}
     #artCanvas{display:block;width:100%;height:auto;aspect-ratio:16/10}
     .offline-note{font-size:11px;color:#9a8eae;margin-top:10px}
-\n    @media(max-width:720px){.app{padding:16px}.mode-grid{grid-template-columns:repeat(2,1fr)}main{margin-top:42px}.message{max-width:94%}.status{font-size:10px}.composer{padding:10px}}
+
+    @media(max-width:720px){.app{padding:16px}.mode-grid{grid-template-columns:repeat(2,1fr)}main{margin-top:42px}.message{max-width:94%}.status{font-size:10px}.composer{padding:10px}}
     @media(max-width:420px){.brand{font-size:16px}.logo{width:34px;height:34px}.hero p{font-size:13px}.mode{padding:12px}}
   </style>
 </head>
@@ -92,7 +93,8 @@
         <span class="offline-note" id="artStatus">Your artwork is created on this device.</span>
       </div>
     </section>
-\n    <section class="mode-grid" aria-label="Choose an assistant mode">
+
+    <section class="mode-grid" aria-label="Choose an assistant mode">
       <button class="mode active" data-mode="Study AI"><span class="emoji">📚</span><strong>Study AI</strong><small>Understand any subject</small></button>
       <button class="mode" data-mode="Coding AI"><span class="emoji">💻</span><strong>Coding AI</strong><small>Learn and debug code</small></button>
       <button class="mode" data-mode="Writing AI"><span class="emoji">✍️</span><strong>Writing AI</strong><small>Improve your writing</small></button>
@@ -224,7 +226,8 @@
     const link=document.createElement("a");link.download="edunova-artwork.png";link.href=canvas.toDataURL("image/png");link.click();
   });
   createArt();
-\n  let installPrompt = null;
+
+  let installPrompt = null;
   const installButton = document.getElementById("installApp");
   const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -255,5 +258,6 @@
     window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(error => console.warn("Offline support unavailable:", error)));
   }
 </script>
+<script src="/dashboard.js" defer></script>
 </body>
 </html>
