@@ -49,7 +49,14 @@
   </style>
 <style>
 .quick-start{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:0 0 20px}.quick-start button{color:#e6dcff;background:#241b39;border:1px solid #51416e;border-radius:24px;padding:9px 14px;cursor:pointer;font-size:13px}.quick-start button:hover{background:#39265b}.fresh-chat{color:#e6dcff;background:#241b39;border:1px solid #51416e;border-radius:12px;padding:9px 12px;cursor:pointer}.message{animation:arrive .2s ease-out}@keyframes arrive{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head>
+</style><link rel="canonical" href="https://edunova-ai-launch-2026.bhagyalakshmi41419.workers.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EduNova AI | Learning Assistant">
+<meta property="og:description" content="Explore study, coding, writing and research tools with EduNova AI.">
+<meta property="og:url" content="https://edunova-ai-launch-2026.bhagyalakshmi41419.workers.dev/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"EduNova AI","url":"https://edunova-ai-launch-2026.bhagyalakshmi41419.workers.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Web","description":"An educational AI assistant with study, coding, writing and research tools."}</script>
+<style>.feedback-link{background:#21183a;color:#e6dcff;border:1px solid #51416e;border-radius:12px;padding:10px 14px;cursor:pointer}.feedback-area{margin:20px auto;text-align:center;color:#bdb0d2}.feedback-area textarea{display:block;width:100%;margin:10px 0;background:#1a1429;color:white;border:1px solid #51416e;border-radius:12px;padding:12px}.feedback-area button{margin:4px}</style></head>
 <body>
 <div class="app">
   <header>
@@ -113,6 +120,7 @@
       <div class="welcome" id="welcome">Choose a mode and start learning. Your recent conversation stays in this browser.</div>
     </section>
   </main>
+  <section class="feedback-area"><button class="feedback-link" id="feedbackToggle" type="button">💬 Share feedback</button><div id="feedbackBox" hidden><label for="feedbackText">What could make EduNova better?</label><textarea id="feedbackText" placeholder="Please do not include personal information."></textarea><button class="feedback-link" id="feedbackSave" type="button">Save feedback on this device</button><p id="feedbackStatus" role="status"></p></div></section>
   <footer>EduNova AI · Founded by <strong>Himakarthik Saladgu</strong></footer>
 </div>
 <script>
@@ -272,5 +280,9 @@
 <script src="/studio.js" defer></script>
 <script src="/study-camera.js" defer></script>
 <script src="/exam.js" defer></script>
+<script>
+document.getElementById("feedbackToggle").addEventListener("click",()=>{const b=document.getElementById("feedbackBox");b.hidden=!b.hidden;});
+document.getElementById("feedbackSave").addEventListener("click",()=>{const t=document.getElementById("feedbackText").value.trim();const status=document.getElementById("feedbackStatus");if(!t){status.textContent="Write some feedback first.";return;}try{localStorage.setItem("edunova-feedback",t);status.textContent="Saved on this device only; not sent to the founder.";}catch{status.textContent="Unable to save on this device.";}});
+</script>
 </body>
 </html>
