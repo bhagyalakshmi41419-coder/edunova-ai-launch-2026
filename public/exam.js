@@ -1,0 +1,16 @@
+(()=>{
+const main=document.getElementById('dashMain');if(!main)return;
+const b=document.createElement('button');b.type='button';b.textContent='📝 Exam Simulator';main.prepend(b);
+b.onclick=()=>{
+const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:130;background:#000b;display:grid;place-items:center;padding:14px';
+const p=document.createElement('section');p.style.cssText='background:#19132a;color:white;border:1px solid #554273;border-radius:18px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto;display:grid;gap:12px';
+const el=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
+const title=el('h2','EduNova Exam Simulator'), note=el('p','Generate a practice quiz with AI. Answers are checked after submission.');
+const topic=document.createElement('input');topic.placeholder='Subject or chapter (e.g. SSLC Science)';topic.maxLength=150;
+const start=el('button','Generate 5 questions'),close=el('button','Close'),out=el('div','');out.setAttribute('aria-live','polite');
+let closed=false;close.onclick=()=>{closed=true;o.remove()};
+start.onclick=async()=>{if(!topic.value.trim())return;start.disabled=true;out.textContent='Preparing quiz…';
+try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'study',messages:[{role:'user',content:'Create exactly 5 multiple choice practice questions about '+topic.value+'. Return only JSON array, each object with question (string), options (array of 4 strings), answer (zero-based integer), explanation (string).'}]})});const d=await r.json();if(!r.ok)throw Error(d.error||'AI unavailable');const raw=d.reply.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');const qs=JSON.parse(raw);if(!Array.isArray(qs)||qs.length!==5||qs.some(q=>typeof q.question!=='string'||!Array.isArray(q.options)||q.options.length!==4||q.options.some(x=>typeof x!=='string')||!Number.isInteger(q.answer)||q.answer<0||q.answer>3))throw Error('Invalid quiz. Try again.');if(closed)return;out.replaceChildren();const picks=[];qs.forEach((q,i)=>{const field=document.createElement('fieldset');field.append(el('legend',(i+1)+'. '+q.question));q.options.forEach((v,j)=>{const l=document.createElement('label');l.style.display='block';const a=document.createElement('input');a.type='radio';a.name='quiz'+i;a.value=j;l.append(a,document.createTextNode(' '+v));field.append(l)});picks.push(field);out.append(field)});const submit=el('button','Check answers');out.append(submit);submit.onclick=()=>{if(picks.some(f=>!f.querySelector('input:checked'))){return}let score=0;qs.forEach((q,i)=>{const chosen=Number(picks[i].querySelector('input:checked').value);if(chosen===q.answer)score++;picks[i].append(el('p',(chosen===q.answer?'Correct. ':'Incorrect. ')+q.options[q.answer]+' — '+(q.explanation||'')));picks[i].querySelectorAll('input').forEach(a=>a.disabled=true)});out.prepend(el('h3','Score: '+score+'/5'));submit.remove()};}catch(e){out.textContent='Could not generate quiz: '+e.message}finally{start.disabled=false}};
+p.append(title,note,topic,start,out,close);o.append(p);document.body.append(o);topic.focus();
+};
+})();
