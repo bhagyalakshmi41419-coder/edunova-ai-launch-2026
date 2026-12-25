@@ -4,6 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#100b22">
+  <meta name="application-name" content="EduNova AI">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="EduNova AI">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/edunova.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/edunova.svg">
   <meta name="description" content="EduNova AI — learn smarter, explore further, achieve more.">
   <title>EduNova AI</title>
   <style>
@@ -11,6 +18,7 @@
     *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#35205e 0,transparent 48%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
     button,textarea{font:inherit}.app{max-width:1120px;margin:auto;padding:22px 22px 36px;min-height:100vh;display:flex;flex-direction:column}
     header{display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:19px;letter-spacing:.2px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#b99aff,#7549ed);display:grid;place-items:center;color:white;box-shadow:0 7px 28px #8b5cf655;font-size:21px}
+    .install-app{border:1px solid #7554ce;background:linear-gradient(110deg,#38216c,#173d72);color:#fff;border-radius:999px;padding:9px 14px;font-weight:700;font-size:12px;cursor:pointer;box-shadow:0 0 22px #7852e544}.install-app:hover{filter:brightness(1.2)}.header-actions{display:flex;align-items:center;gap:10px}
     .status{font-size:12px;color:#c4b7df;border:1px solid var(--line);background:#171128;padding:8px 12px;border-radius:99px}.status:before{content:"";display:inline-block;width:7px;height:7px;background:#65d6a4;border-radius:50%;margin-right:7px}
     main{width:100%;max-width:900px;margin:62px auto 0;flex:1}.hero{text-align:center;margin-bottom:34px}.orb{width:68px;height:68px;margin:0 auto 22px;border-radius:24px;background:radial-gradient(circle at 35% 25%,#e5d8ff,#9b72ff 45%,#4d2ba6);box-shadow:0 0 70px #895bff55;display:grid;place-items:center;font-size:30px}
     h1{font-size:clamp(30px,5vw,46px);letter-spacing:-1.5px;margin:0 0 10px}.hero p{color:var(--muted);margin:0;font-size:15px}
@@ -26,7 +34,7 @@
 <div class="app">
   <header>
     <div class="brand"><div class="logo">✦</div><span>EduNova AI</span></div>
-    <div class="status">AI assistant</div>
+    <div class="header-actions"><button class="install-app" id="installApp" type="button">↓ Install app</button><div class="status">AI assistant</div></div>
   </header>
   <main>
     <section class="hero" id="hero">
@@ -119,6 +127,37 @@
     if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(); }
   });
 })();
+
+  let installPrompt = null;
+  const installButton = document.getElementById("installApp");
+  const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (isStandalone) installButton.textContent = "✓ App installed";
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.hidden = false;
+    installButton.textContent = "↓ Install app";
+  });
+  installButton.addEventListener("click", async () => {
+    if (isStandalone) return;
+    if (installPrompt) {
+      installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      installPrompt = null;
+      if (choice && choice.outcome === "accepted") installButton.textContent = "✓ Installing…";
+      return;
+    }
+    if (isAppleMobile) {
+      alert("To install EduNova AI: tap the Share button in Safari, then choose ‘Add to Home Screen’.");
+    } else {
+      alert("To install EduNova AI, open your browser menu and choose ‘Install app’ or ‘Add to Home screen’. If that option is unavailable, open this site in Chrome or Edge over HTTPS.");
+    }
+  });
+  window.addEventListener("appinstalled", () => { installButton.textContent = "✓ App installed"; });
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(error => console.warn("Offline support unavailable:", error)));
+  }
 </script>
 </body>
 </html>
