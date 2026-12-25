@@ -42,6 +42,21 @@ const style=document.createElement("style");style.textContent=`
 `;document.head.append(style);
 root.innerHTML='<aside id="dashSide"><button id="dashNew" type="button">＋ New chat</button><h3>Workspace</h3><button id="dashTools" type="button">📘 Offline tools</button><h3>Find a chat</h3><input id="dashSearch" type="search" placeholder="Search history…" aria-label="Search chat history"><h3>Recent chats</h3><div id="dashHistory" aria-live="polite"></div><button id="dashClearHistory" type="button">Clear all chats</button></aside><div id="dashMain"><div id="dashTabs"><button id="dashToggle" type="button" aria-label="Open navigation">☰</button><span id="tabList"></span><button id="dashPlus" type="button" title="New chat" aria-label="New chat">＋</button></div><div id="dashMessages" aria-live="polite"></div><div id="dashStatus"></div><form id="dashCompose"><textarea id="dashPrompt" rows="2" maxlength="10000" placeholder="Ask EduNova anything…" aria-label="Message EduNova"></textarea><button type="submit">Send ➤</button></form></div>';
 const $=id=>document.getElementById(id);
+const exportChats=document.createElement("button");
+exportChats.type="button";
+exportChats.textContent="↓ Export chats";
+exportChats.title="Download your saved EduNova chats as a JSON backup";
+$("dashSide").insertBefore(exportChats,$("dashClearHistory"));
+exportChats.addEventListener("click",()=>{
+ const backup={app:"EduNova AI",formatVersion:1,exportedAt:new Date().toISOString(),chats};
+ const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;link.download="edunova-chats-backup.json";
+ document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $("dashStatus").lastChild.textContent="Chat backup downloaded to your device.";
+});
 let chats=[],active=null;
 try{const saved=JSON.parse(localStorage.getItem("edunova-dashboard-v1")||"[]");if(Array.isArray(saved))chats=saved.filter(c=>c&&Array.isArray(c.messages)&&typeof c.id==="string").slice(0,60)}catch{}
 const makeId=()=>window.crypto&&crypto.randomUUID?crypto.randomUUID():"chat-"+Date.now()+"-"+Math.random().toString(36).slice(2);
