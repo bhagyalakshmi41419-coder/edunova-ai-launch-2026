@@ -56,7 +56,49 @@
 <meta property="og:url" content="https://edunova-ai-launch-2026.bhagyalakshmi41419.workers.dev/">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"EduNova AI","url":"https://edunova-ai-launch-2026.bhagyalakshmi41419.workers.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Web","description":"An educational AI assistant with study, coding, writing and research tools."}</script>
-<style>.feedback-link{background:#21183a;color:#e6dcff;border:1px solid #51416e;border-radius:12px;padding:10px 14px;cursor:pointer}.feedback-area{margin:20px auto;text-align:center;color:#bdb0d2}.feedback-area textarea{display:block;width:100%;margin:10px 0;background:#1a1429;color:white;border:1px solid #51416e;border-radius:12px;padding:12px}.feedback-area button{margin:4px}</style></head>
+<style>.feedback-link{background:#21183a;color:#e6dcff;border:1px solid #51416e;border-radius:12px;padding:10px 14px;cursor:pointer}.feedback-area{margin:20px auto;text-align:center;color:#bdb0d2}.feedback-area textarea{display:block;width:100%;margin:10px 0;background:#1a1429;color:white;border:1px solid #51416e;border-radius:12px;padding:12px}.feedback-area button{margin:4px}</style>
+<style id="edunova-home-refresh">
+  :root{color-scheme:dark;--bg:#080b18;--panel:#11182b;--panel2:#17213a;--line:#263653;--text:#f5f8ff;--muted:#a6b5cf;--purple:#9d8cff;--purple2:#6f64f5;--cyan:#72e5dc}
+  body{background:radial-gradient(ellipse at 12% 10%,#253e67 0,transparent 38%),radial-gradient(ellipse at 90% 30%,#32245c 0,transparent 34%),#080b18}
+  .app{max-width:1240px;padding:22px 30px 34px}
+  header{position:sticky;top:12px;z-index:20;padding:12px 16px;border:1px solid #ffffff18;border-radius:18px;background:#0d1424d9;backdrop-filter:blur(18px);box-shadow:0 12px 40px #0004}
+  .brand{font-size:20px;letter-spacing:-.4px}.logo{border-radius:14px;box-shadow:0 0 26px #7c83ff55}
+  .status{border-color:#3a526b;background:#142337;color:#b8f4e6}
+  .status:before{background:#64e5c0;box-shadow:0 0 12px #64e5c0}
+  .install-app{background:linear-gradient(110deg,#6c5ce7,#347cba);border:1px solid #a8a0ff66;box-shadow:0 8px 24px #4d58d644}
+  main{max-width:1080px;margin:62px auto 0}
+  .hero{position:relative;min-height:280px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:38px 42px;margin-bottom:24px;border:1px solid #ffffff20;border-radius:28px;overflow:hidden;background:linear-gradient(110deg,#17294aee 0%,#171b38ee 55%,#28204bee 100%);box-shadow:0 24px 70px #0005}
+  .hero:before{content:"";position:absolute;width:360px;height:360px;border-radius:50%;right:9%;top:-170px;background:radial-gradient(circle,#8b82ff55,transparent 68%);pointer-events:none}
+  .hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:19%;bottom:-160px;border:1px solid #a7c5ff33;box-shadow:0 0 0 28px #a7c5ff08,0 0 0 58px #a7c5ff06;pointer-events:none}
+  .orb{width:48px;height:48px;margin:0 0 20px;border-radius:16px;background:linear-gradient(145deg,#b6b0ff,#665be8 65%,#3b9da9);box-shadow:0 10px 34px #776dff66;font-size:23px;z-index:1}
+  h1{font-size:clamp(34px,5vw,56px);line-height:1.04;max-width:650px;letter-spacing:-2px;margin-bottom:14px;z-index:1}
+  .hero p{font-size:16px;max-width:540px;line-height:1.6;z-index:1}
+  .quick-start{justify-content:flex-start;margin:0 0 24px;gap:10px}
+  .quick-start button{background:#131e32;border-color:#344969;color:#dce8ff;padding:11px 16px;transition:.2s}
+  .quick-start button:hover{border-color:#8c91ff;transform:translateY(-2px)}
+  .offline-pill{margin:0 0 18px;background:#102b2a;border-color:#27615a;color:#a6f0de}
+  .tool-tabs{margin-top:8px!important}
+  .tool-tab{background:#121b2d;border-color:#2b3d59;color:#c9d8f0}
+  .tool-tab.active,.tool-tab:hover{background:#20284b;border-color:#7d80f4}
+  .offline-panel,.chat-shell{background:linear-gradient(145deg,#111a2c,#0e1525);border-color:#2a3c58;box-shadow:0 18px 55px #0003}
+  .offline-panel{border-radius:20px;padding:22px}
+  .offline-panel h2{font-size:20px;letter-spacing:-.4px}
+  .offline-panel input,.offline-panel textarea,.offline-panel select,.composer textarea{background:#0b1322;border-color:#304360}
+  .mode-grid{gap:14px;margin:24px 0}
+  .mode{position:relative;min-height:112px;padding:18px;border-radius:18px;background:linear-gradient(145deg,#17243a,#111a2b);border-color:#2c405e}
+  .mode:hover,.mode.active{background:linear-gradient(145deg,#27335c,#17233b);border-color:#8b8aff;box-shadow:0 10px 30px #6566d322}
+  .mode .emoji{font-size:24px}.mode strong{font-size:14px}.mode small{font-size:12px}
+  .chat-shell{border-radius:22px}
+  .composer{padding:17px}.composer textarea{border-radius:16px;padding:16px}
+  .send{background:linear-gradient(145deg,#8d83ff,#4d83d7);box-shadow:0 7px 20px #6677ed44}
+  .message.user{background:linear-gradient(135deg,#6c69db,#426eb8)}
+  .message.assistant{background:#17243a;border-color:#2b405f}
+  .welcome{padding:4px 18px 17px}
+  footer{padding-top:34px}
+  @media(max-width:720px){.app{padding:12px}.hero{min-height:240px;padding:28px 22px;border-radius:22px;margin-top:22px}main{margin-top:28px}h1{font-size:38px}.quick-start{justify-content:flex-start}.mode{min-height:104px}}
+  @media(max-width:440px){header{padding:10px}.header-actions{gap:6px}.header-actions .status{display:none}.fresh-chat,.install-app{padding:8px 10px;font-size:11px}.hero{padding:24px 18px}h1{font-size:33px}}
+</style>
+</head>
 <body>
 <div class="app">
   <header>
@@ -67,7 +109,7 @@
     <section class="hero" id="hero">
       <div class="orb">✧</div>
       <h1>How can I help you today?</h1>
-      <p>Learn smarter. Explore further. Achieve more.</p>
+      <p>Your personal space to ask better questions, build skills and turn curiosity into progress.</p>
     </section>
 
     <div class="quick-start" aria-label="Quick prompts"><button data-prompt="Teach me a difficult topic with a simple example.">📖 Explain a topic</button><button data-prompt="Quiz me on a school subject, one question at a time.">🎯 Practice quiz</button><button data-prompt="Help me brainstorm a creative project.">💡 Creative ideas</button></div>
