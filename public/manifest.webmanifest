@@ -1,0 +1,23 @@
+{
+  "name": "EduNova AI",
+  "short_name": "EduNova",
+  "description": "Smarter Learning. Brighter Future. Your personal AI learning partner.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0815",
+  "theme_color": "#100b22",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/icons/edunova.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
