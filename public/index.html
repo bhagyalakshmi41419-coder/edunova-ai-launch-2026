@@ -324,6 +324,7 @@
 <script src="/exam.js" defer></script>
 <script src="/universe.js" defer></script>
 <script src="/premium.js" defer></script>
+<script src="/os.js" defer></script>
 <script>
 document.getElementById("feedbackToggle").addEventListener("click",()=>{const b=document.getElementById("feedbackBox");b.hidden=!b.hidden;});
 document.getElementById("feedbackSave").addEventListener("click",()=>{const t=document.getElementById("feedbackText").value.trim();const status=document.getElementById("feedbackStatus");if(!t){status.textContent="Write some feedback first.";return;}try{localStorage.setItem("edunova-feedback",t);status.textContent="Saved on this device only; not sent to the founder.";}catch{status.textContent="Unable to save on this device.";}});
