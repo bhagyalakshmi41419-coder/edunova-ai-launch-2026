@@ -1,25 +1,37 @@
 # EduNova AI
 
-EduNova AI is a responsive learning workspace with an AI tutor, multi-chat dashboard, study tools, voice input/output, image-generation integration, and optional video-provider integration.
+EduNova AI is a responsive AI learning and creative workspace founded by Himakarthik Saladagu.
 
-Founded by Himakarthik Saladagu.
+## Included experiences
+
+- **AI workspace** — multi-chat dashboard, study/coding/writing/research modes, local chat history and chat search.
+- **Nova Hub** — central launcher for Study Camera, Exam Simulator, Image Studio, Video Studio, Learning Universe, voice controls and offline tools.
+- **Workspace preferences** — Violet, Ocean and Emerald accent themes, comfortable/large/compact reading layouts, and reduced-motion preference.
+- **Conversation portability** — export chat history as JSON and import a validated backup. Imports are merged with existing chats rather than replacing them.
+- **Study Camera** — upload a textbook or worksheet image and ask for an explanation.
+- **Creative Studio** — image generation through the configured image model and optional video-provider integration.
+- **Learning Universe** — study planner, flashcards, focus timer, discovery, language practice and a sandboxed Code Lab.
+- **Offline tools** — device-local revision notes and procedural artwork (not an offline AI image model).
+- **Installable PWA** — app manifest and service-worker caching for the app shell.
 
 ## Project structure
 
-- `public/index.html` — responsive home page and app shell
-- `public/dashboard.js` — multi-chat workspace and local chat history
+- `public/index.html` — responsive app shell and metadata
+- `public/dashboard.js` — multi-chat workspace
+- `public/premium.js` — Nova Hub, preferences, keyboard shortcuts and backup import/export
 - `public/studio.js` — voice controls and image/video studio interface
 - `public/study-camera.js` — photo-based study help
-- `public/exam.js` and `public/universe.js` — additional learning features
-- `public/manifest.webmanifest` and `public/sw.js` — installable PWA and offline asset caching
-- `worker.js` — server-side AI API routes
+- `public/exam.js` — AI-generated practice quizzes
+- `public/universe.js` — Learning Universe modules
+- `public/sw.js` and `public/manifest.webmanifest` — installable PWA support
+- `worker.js` — server-side AI API routes and bounded request validation
 - `wrangler.jsonc` — Cloudflare Worker and static asset configuration
 
 ## AI configuration
 
 The chat and Study Camera routes use the OpenAI Responses API. Configure these Cloudflare Worker secrets/variables:
 
-- Secret: `OPENAI_API_KEY` — required for AI chat, Study Camera, and image generation.
+- Secret: `OPENAI_API_KEY` — required for AI chat, Study Camera and image generation.
 - Variable (optional): `CHAT_MODEL` — defaults to `gpt-4.1-mini`.
 - Variable (optional): `IMAGE_MODEL` — defaults to `gpt-image-1`.
 
@@ -28,29 +40,42 @@ Video generation is optional and requires:
 - `VIDEO_API_URL` — HTTPS endpoint for a compatible video provider.
 - `VIDEO_API_KEY` — provider credential.
 
-Never put API keys in browser code, public files, or Git commits. API availability, model access, quotas, and billing depend on the provider account. Do not promise unlimited usage.
+Never put API keys in browser code, public files or Git commits. API availability, model access, quotas and billing depend on the provider account. Do not promise unlimited usage.
+
+## Data and privacy
+
+- Dashboard conversations, preferences, revision notes, planner entries and flashcards are stored in the browser on the current device unless a feature explicitly sends content to the configured AI service.
+- Chat backup files may contain conversation content. Keep them private.
+- Nova Hub import validates the backup format and merges conversations; it does not create cloud accounts or cloud synchronization.
+- Study Camera sends the selected image and question to the configured AI service for processing.
+- Image/video generation requires configured provider access and may incur provider charges.
 
 ## Deploying with Cloudflare
 
-1. Connect this repository to the Cloudflare Workers deployment workflow, or deploy with Wrangler.
+1. Connect this repository to a Cloudflare Workers deployment workflow, or deploy with Wrangler.
 2. Set the Worker entry point to `worker.js` and static assets directory to `public`.
-3. Add the required secrets in the Cloudflare Worker settings.
-4. Deploy and test the homepage plus `/api/chat`, Study Camera, and any configured studio endpoints.
+3. Add the required secrets in Cloudflare Worker settings.
+4. Deploy and test the homepage plus `/api/chat`, `/api/study-camera` and any configured studio endpoints.
 
 The expected Wrangler command is `npx wrangler deploy`.
 
-## Important product notes
+## Production-readiness checklist
 
-- Chat history and the dashboard's chat backups are stored/handled in the browser on the current device. Export a JSON backup from the dashboard before clearing browser data.
-- The offline art maker creates procedural artwork locally; it is not an offline AI image model.
-- Video generation remains unavailable until a compatible provider is configured.
-- Before opening the service to a large public audience, add authentication or abuse protection, server-side rate limits, usage controls, and a clear privacy policy. A public unauthenticated AI endpoint can be abused and incur API costs.
-- Account age and billing requirements may apply. Have a parent or guardian help with account or billing setup where required.
+Before opening the service to a large public audience:
+
+- Add an authentication provider and persistent database if accounts and cross-device chat sync are required.
+- Configure server-side rate limits, bot protection and usage/spending controls for AI endpoints.
+- Add a privacy policy, terms, support contact and clear AI-provider disclosures.
+- Test the app on mobile, desktop, keyboard-only navigation and supported PWA browsers.
+- Monitor Worker logs, API errors, provider usage and deployment health.
+- Confirm model access, billing and video-provider compatibility in the deployment environment.
+
+The current app does not claim unlimited usage, cloud-synced accounts, or guaranteed offline AI generation.
 
 ## Troubleshooting
 
-- `AI service is not configured`: verify that `OPENAI_API_KEY` is set as a Worker secret.
-- AI request errors: check the key, model access, account quota, and Worker logs. Never share secret values.
+- `OpenAI API key is not configured`: verify `OPENAI_API_KEY` is set as a Worker secret.
+- AI request errors: check the key, model access, account quota and Worker logs. Never share secret values.
 - Homepage not found: verify `public/index.html` is included in the deployment.
 - Image generation errors: check image model access and billing.
 - Video generation unavailable: configure both video-provider settings.
