@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://edunova-ai-launch-2026.bhagyalakshmi41419.workers.dev/sitemap.xml
