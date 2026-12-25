@@ -54,7 +54,10 @@ export default {
 
     try {
       const body = await request.json();
-      const mode = body.mode || "study";
+      const mode = String(body.mode || "study")
+  .toLowerCase()
+  .replace(/\s*ai$/, "")
+  .trim();
       const messages = body.messages;
 
       if (!MODE_INSTRUCTIONS[mode]) {
