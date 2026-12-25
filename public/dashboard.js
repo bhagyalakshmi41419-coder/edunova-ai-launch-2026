@@ -80,10 +80,10 @@ function render(){
  const area=$("dashMessages");area.replaceChildren();
  if(!c.messages.length){
   const w=document.createElement("div");w.id="dashWelcome";w.innerHTML='<div class="nova-mark" aria-hidden="true">✦</div><div class="nova-kicker">EDUNOVA · AI LEARNING SPACE</div><h1>What will you learn today?</h1><p>Explore subjects, write code, research ideas and learn at your own pace.</p><div id="dashModes"></div><div id="novaIdeas"><span>✨ Try a quick start</span><div id="novaPrompts"></div></div>';area.append(w);
-  ["Study AI","Coding AI","Writing AI","Research AI"].forEach((m,i)=>$("dashModes").append(button(["📚","💻","✍️","🔎"][i]+"  "+m,()=>{c.mode=m;save();render()},c.mode===m)));
+  ["Study AI","Coding AI","Writing AI","Research AI","Math AI","Language AI","Document AI","Presentation AI","Creative AI","Data AI","Career AI","Debate AI"].forEach((m,i)=>$("dashModes").append(button(["📚","💻","✍️","🔎"][i]+"  "+m,()=>{c.mode=m;save();render()},c.mode===m)));
   ["Explain a difficult topic simply","Quiz me on a subject","Help me write a story"].forEach(t=>$("novaPrompts").append(button(t,()=>{$("dashPrompt").value=t;$("dashPrompt").focus()})));
  }else c.messages.forEach(m=>{const d=document.createElement("div");d.className="message "+m.role;d.textContent=m.content;area.append(d)});
- const mode=document.createElement("select");mode.id="dashMode";mode.setAttribute("aria-label","Assistant mode");["Study AI","Coding AI","Writing AI","Research AI"].forEach(m=>{const o=document.createElement("option");o.textContent=m;o.value=m;o.selected=m===c.mode;mode.append(o)});mode.onchange=()=>{c.mode=mode.value;save()};$("dashStatus").replaceChildren(mode);
+ const mode=document.createElement("select");mode.id="dashMode";mode.setAttribute("aria-label","Assistant mode");["Study AI","Coding AI","Writing AI","Research AI","Math AI","Language AI","Document AI","Presentation AI","Creative AI","Data AI","Career AI","Debate AI"].forEach(m=>{const o=document.createElement("option");o.textContent=m;o.value=m;o.selected=m===c.mode;mode.append(o)});mode.onchange=()=>{c.mode=mode.value;save()};$("dashStatus").replaceChildren(mode);
  const info=document.createElement("span");info.textContent=c.busy?"Working on your answer…":"Chats are saved in this browser on this device."; $("dashStatus").append(info);
  $("dashCompose").querySelector('button[type="submit"]').disabled=!!c.busy;area.scrollTop=area.scrollHeight;
 }
