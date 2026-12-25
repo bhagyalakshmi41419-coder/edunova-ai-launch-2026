@@ -47,12 +47,14 @@
     @media(max-width:720px){.app{padding:16px}.mode-grid{grid-template-columns:repeat(2,1fr)}main{margin-top:42px}.message{max-width:94%}.status{font-size:10px}.composer{padding:10px}}
     @media(max-width:420px){.brand{font-size:16px}.logo{width:34px;height:34px}.hero p{font-size:13px}.mode{padding:12px}}
   </style>
-</head>
+<style>
+.quick-start{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:0 0 20px}.quick-start button{color:#e6dcff;background:#241b39;border:1px solid #51416e;border-radius:24px;padding:9px 14px;cursor:pointer;font-size:13px}.quick-start button:hover{background:#39265b}.fresh-chat{color:#e6dcff;background:#241b39;border:1px solid #51416e;border-radius:12px;padding:9px 12px;cursor:pointer}.message{animation:arrive .2s ease-out}@keyframes arrive{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
 <body>
 <div class="app">
   <header>
     <div class="brand"><div class="logo"><img src="/icons/edunova.svg" alt="" width="38" height="38"></div><span>EduNova AI</span></div>
-    <div class="header-actions"><button class="install-app" id="installApp" type="button">↓ Install app</button><div class="status">AI assistant</div></div>
+    <div class="header-actions"><button class="fresh-chat" id="freshChat" type="button">＋ New chat</button><button class="install-app" id="installApp" type="button">↓ Install app</button><div class="status">AI assistant</div></div>
   </header>
   <main>
     <section class="hero" id="hero">
@@ -61,6 +63,7 @@
       <p>Learn smarter. Explore further. Achieve more.</p>
     </section>
 
+    <div class="quick-start" aria-label="Quick prompts"><button data-prompt="Teach me a difficult topic with a simple example.">📖 Explain a topic</button><button data-prompt="Quiz me on a school subject, one question at a time.">🎯 Practice quiz</button><button data-prompt="Help me brainstorm a creative project.">💡 Creative ideas</button></div>
     <div class="offline-pill"><i></i><span id="connectionStatus">Offline tools ready on this device</span></div>
     <div class="tool-tabs" style="margin-top:22px">
       <button class="tool-tab active" data-panel="studyTools">📘 Offline Study Kit</button>
@@ -174,6 +177,13 @@
       conversation.scrollTop = conversation.scrollHeight;
     }
   }
+  document.querySelectorAll("[data-prompt]").forEach(b => b.addEventListener("click", () => { promptBox.value = b.dataset.prompt; promptBox.focus(); }));
+  document.getElementById("freshChat").addEventListener("click", () => {
+    if (busy) return;
+    if (history.length && !confirm("Start a new chat? This clears the current chat on this device.")) return;
+    history = []; try { localStorage.removeItem("edunova-chat-v1"); } catch {}
+    conversation.replaceChildren(); conversation.style.display = "none"; hero.style.display = ""; welcome.style.display = ""; promptBox.value = ""; promptBox.focus();
+  });
   sendButton.addEventListener("click", send);
   promptBox.addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(); }
