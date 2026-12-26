@@ -1,121 +1,64 @@
-/* EduNova AI — Signature Premium Home */
-:root{
-  --signature-ink:#f7f8ff;
-  --signature-muted:#aab7d0;
-  --signature-line:rgba(183,199,255,.16);
+/* EduNova AI — GPT-style workspace home */
+:root{color-scheme:dark;--en-bg:#212121;--en-side:#171717;--en-panel:#2f2f2f;--en-line:#3b3b3b;--en-text:#f3f3f3;--en-muted:#a1a1aa}
+html,body{min-height:100%;background:var(--en-bg)!important;color:var(--en-text)!important}
+body{margin:0!important;background:var(--en-bg)!important}
+.app{display:flex!important;flex-direction:column!important;max-width:none!important;min-height:100vh!important;padding:0!important}
+body>.app>header,body>.app>footer,.app>.feedback-area{display:none!important}
+#dashboard{display:flex!important;flex:1 1 auto!important;width:100%!important;min-height:100vh!important;height:100vh!important;margin:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:var(--en-bg)!important;color:var(--en-text)!important;box-shadow:none!important}
+#dashSide{width:260px!important;flex:0 0 260px!important;gap:9px!important;padding:14px 12px!important;background:var(--en-side)!important;border:0!important;border-right:1px solid #ffffff0b!important}
+#dashSide:before{content:"✳  EduNova AI";display:block;padding:9px 10px 17px;color:#f5f5f5;font-size:17px;font-weight:750;letter-spacing:-.4px}
+#dashboard button,#dashMode{background:transparent!important;border:1px solid transparent!important;border-radius:9px!important;color:#ececec!important;font-size:13px!important;text-align:left!important;box-shadow:none!important;transition:background .16s ease,border-color .16s ease!important}
+#dashboard button:hover,#dashboard button.sel{background:#292929!important;border-color:#ffffff0c!important;transform:none!important}
+#dashNew{width:100%;padding:11px 12px!important;background:#252525!important;border:1px solid #414141!important;font-weight:650!important}
+#dashSide h3{margin:15px 9px 3px!important;color:#929292!important;font-size:10px!important;letter-spacing:1.1px!important}
+#dashSearch{width:100%!important;padding:10px 11px!important;border:1px solid #3b3b3b!important;border-radius:9px!important;background:#202020!important;color:#f5f5f5!important;font-size:13px!important}
+#dashHistory{max-height:none!important;flex:1!important;overflow:auto!important;gap:3px!important}
+.dash-history-row{gap:2px!important}
+.dash-history-pick{padding:9px 10px!important;font-size:12px!important}
+.dash-history-action{padding:6px!important;color:#999!important}
+#dashClearHistory,#dashTools{width:100%;padding:10px!important;color:#c9c9c9!important}
+#dashMain{position:relative!important;min-width:0!important;flex:1!important;display:flex!important;flex-direction:column!important;gap:0!important;padding:0 clamp(16px,4vw,48px) 20px!important;background:#212121!important}
+#dashTabs{flex:0 0 auto!important;min-height:58px!important;display:flex!important;align-items:center!important;gap:8px!important;padding:9px 0!important;border:0!important;border-bottom:1px solid #ffffff0a!important}
+#tabList{display:none!important}
+#dashTabs:after{content:"EduNova";color:#dedede;font-size:14px;font-weight:650;margin-right:auto}
+#dashToggle,#dashPlus{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:36px!important;height:36px!important;padding:0!important;border:1px solid #444!important;background:#292929!important}
+#dashMessages{flex:1 1 auto!important;width:100%!important;max-width:790px!important;min-height:0!important;max-height:none!important;overflow:auto!important;margin:0 auto!important;padding:22px 8px 28px!important;gap:20px!important}
+#dashWelcome{width:100%!important;max-width:720px!important;margin:auto!important;padding:28px 10px!important;text-align:center!important}
+.nova-mark{width:48px!important;height:48px!important;margin:0 auto 20px!important;border-radius:16px!important;background:linear-gradient(145deg,#d5d5d5,#777)!important;color:#171717!important;font-size:26px!important;box-shadow:0 8px 35px #0005!important}
+.nova-kicker{color:#b5b5b5!important;font-size:10px!important;letter-spacing:2px!important}
+#dashWelcome h1{margin:13px 0 10px!important;background:none!important;color:#f5f5f5!important;font-size:clamp(27px,4vw,36px)!important;font-weight:650!important;letter-spacing:-1.2px!important}
+#dashWelcome p{max-width:490px!important;margin:0 auto 22px!important;color:#a7a7a7!important;font-size:14px!important;line-height:1.6!important}
+#dashModes{gap:8px!important;max-width:620px!important;margin:22px auto 0!important}
+#dashModes button{padding:9px 13px!important;border:1px solid #414141!important;border-radius:999px!important;background:#292929!important;font-size:12px!important}
+#novaIdeas{margin:24px auto 0!important;color:#969696!important}
+#novaPrompts{gap:8px!important}
+#novaPrompts button{padding:9px 13px!important;border:1px solid #414141!important;border-radius:999px!important;background:#262626!important;color:#d4d4d4!important;font-size:12px!important}
+#dashMessages>.message{max-width:min(82%,700px)!important;padding:13px 17px!important;border-radius:18px!important;font-size:14px!important;line-height:1.65!important}
+#dashMessages>.message.user{align-self:flex-end!important;background:#303030!important;border:1px solid #424242!important;color:#f3f3f3!important;border-bottom-right-radius:6px!important}
+#dashMessages>.message.assistant{align-self:flex-start!important;background:transparent!important;border:0!important;color:#e8e8e8!important;padding-left:3px!important}
+#dashStatus{flex:0 0 auto!important;width:100%!important;max-width:790px!important;margin:0 auto 10px!important;padding:0 8px!important;color:#999!important;font-size:11px!important}
+#dashMode{padding:6px 9px!important;border:1px solid #414141!important;border-radius:8px!important;background:#292929!important;color:#ddd!important;font-size:11px!important}
+#dashCompose{flex:0 0 auto!important;width:100%!important;max-width:790px!important;margin:0 auto!important;padding:10px 12px!important;align-items:flex-end!important;gap:10px!important;border:1px solid #4a4a4a!important;border-radius:25px!important;background:#2f2f2f!important;box-shadow:0 8px 35px #0003!important}
+#dashCompose:focus-within{border-color:#777!important;box-shadow:0 0 0 1px #777!important}
+#dashPrompt{min-height:34px!important;max-height:180px!important;padding:9px 5px!important;resize:none!important;background:transparent!important;border:0!important;color:#f5f5f5!important;font-size:14px!important;line-height:1.5!important}
+#dashPrompt::placeholder{color:#a1a1a1!important}
+#dashCompose button{width:36px!important;height:36px!important;flex:0 0 36px!important;display:grid!important;place-items:center!important;padding:0!important;border:0!important;border-radius:50%!important;background:#f1f1f1!important;color:#171717!important;font-size:0!important}
+#dashCompose button:after{content:"↑";font-size:21px!important;font-weight:700!important}
+#dashCompose button:disabled{opacity:.4!important}
+@media(max-width:700px){
+ #dashboard{height:100dvh!important;min-height:100dvh!important}
+ #dashSide{width:min(285px,86vw)!important;flex-basis:min(285px,86vw)!important}
+ #dashMain{padding:0 12px 12px!important}
+ #dashTabs{min-height:52px!important}
+ #dashMessages{padding:16px 3px 20px!important}
+ #dashWelcome{padding:22px 4px!important}
+ #dashWelcome h1{font-size:29px!important}
+ #dashModes{gap:6px!important}
+ #dashModes button{padding:8px 10px!important;font-size:11px!important}
+ #novaPrompts{gap:6px!important}
+ #novaPrompts button{font-size:11px!important}
+ #dashMessages>.message{max-width:94%!important}
+ #dashCompose{border-radius:22px!important;padding:8px 9px!important}
+ #dashStatus{padding:0 3px!important}
 }
-body{
-  background:
-    radial-gradient(ellipse at 50% -22%,rgba(107,101,225,.28),transparent 44%),
-    radial-gradient(ellipse at 4% 62%,rgba(31,151,170,.13),transparent 32%),
-    radial-gradient(ellipse at 100% 75%,rgba(113,75,190,.16),transparent 34%),
-    #070b17!important;
-}
-.app{max-width:1380px!important}
-header{
-  border-color:rgba(190,205,255,.2)!important;
-  background:rgba(9,15,29,.78)!important;
-  box-shadow:0 16px 55px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.05)!important;
-}
-.brand{font-weight:800!important;letter-spacing:-.6px!important}
-.brand span{background:linear-gradient(100deg,#fff 12%,#c6caff 58%,#8fe8ee);-webkit-background-clip:text;background-clip:text;color:transparent!important}
-.logo{border-radius:15px!important;box-shadow:0 0 34px rgba(126,116,255,.34)!important}
-main{max-width:1120px!important;margin-top:42px!important}
-.hero{
-  min-height:310px!important;
-  align-items:center!important;
-  text-align:center!important;
-  padding:48px 34px!important;
-  border-radius:32px!important;
-  border:1px solid rgba(191,204,255,.22)!important;
-  background:
-    linear-gradient(135deg,rgba(22,34,64,.96),rgba(19,22,49,.94) 55%,rgba(32,25,65,.96))!important;
-  box-shadow:0 32px 90px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08)!important;
-}
-.hero .orb{
-  width:64px!important;height:64px!important;border-radius:21px!important;
-  background:linear-gradient(145deg,#e2e1ff,#9388ff 48%,#4ec8d2)!important;
-  box-shadow:0 0 55px rgba(139,129,255,.5),0 12px 26px rgba(0,0,0,.25)!important;
-}
-.hero h1{
-  max-width:850px!important;
-  font-size:clamp(38px,6.2vw,68px)!important;
-  letter-spacing:-3.2px!important;
-  line-height:1.02!important;
-  text-wrap:balance;
-  background:linear-gradient(105deg,#fff 18%,#d8dcff 58%,#9be9ed);
-  -webkit-background-clip:text;background-clip:text;color:transparent!important;
-}
-.hero p{
-  max-width:670px!important;
-  color:#b8c6e0!important;
-  font-size:16px!important;
-}
-.hero p:before{
-  content:"YOUR PERSONAL AI LEARNING OS";
-  display:block;
-  width:max-content;
-  max-width:100%;
-  margin:0 auto 13px;
-  padding:7px 12px;
-  border:1px solid rgba(154,166,255,.28);
-  border-radius:999px;
-  background:rgba(111,112,214,.12);
-  color:#c4c9ff;
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:1.7px;
-}
-.quick-start{gap:11px!important;margin:0 0 24px!important}
-.quick-start button{
-  padding:12px 17px!important;
-  border-radius:999px!important;
-  background:rgba(17,29,51,.82)!important;
-  border-color:rgba(147,174,220,.24)!important;
-  color:#e6edff!important;
-  box-shadow:0 8px 24px rgba(0,0,0,.16)!important;
-}
-.quick-start button:hover{transform:translateY(-3px)!important;border-color:#9d9aff!important;box-shadow:0 12px 28px rgba(104,105,230,.2)!important}
-.offline-pill{margin:0 auto 18px!important}
-.tool-tabs{margin-top:8px!important}
-.tool-tab{border-radius:13px!important}
-.offline-panel{border-radius:23px!important}
-.mode-grid{gap:15px!important;margin:25px 0!important}
-.mode{
-  min-height:124px!important;
-  padding:19px!important;
-  border-radius:21px!important;
-  background:linear-gradient(145deg,rgba(24,39,65,.94),rgba(14,24,42,.96))!important;
-  border-color:rgba(148,174,218,.2)!important;
-  box-shadow:0 12px 30px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.035)!important;
-}
-.mode .emoji{font-size:26px!important;margin-bottom:11px!important}
-.mode strong{font-size:14px!important;letter-spacing:.1px}
-.mode small{font-size:12px!important;color:#aebdd7!important}
-.mode:hover,.mode.active{
-  transform:translateY(-3px)!important;
-  border-color:rgba(151,145,255,.8)!important;
-  background:linear-gradient(145deg,rgba(43,52,91,.98),rgba(19,39,62,.98))!important;
-  box-shadow:0 16px 34px rgba(83,91,205,.2)!important;
-}
-.chat-shell{
-  border-radius:25px!important;
-  border-color:rgba(156,180,226,.22)!important;
-  box-shadow:0 25px 75px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.04)!important;
-}
-.composer{padding:18px!important}
-.composer textarea{min-height:58px!important;border-radius:17px!important;font-size:14px!important}
-.send{width:58px!important;height:58px!important;border-radius:17px!important}
-footer{color:#8293b0!important}
-@media(max-width:760px){
-  main{margin-top:27px!important}
-  .hero{min-height:260px!important;padding:34px 20px!important;border-radius:24px!important}
-  .hero h1{font-size:clamp(36px,9vw,49px)!important;letter-spacing:-2px!important}
-  .hero p{font-size:14px!important}
-  .hero p:before{font-size:9px;letter-spacing:1.2px}
-  .mode-grid{gap:10px!important}
-  .mode{min-height:108px!important;padding:14px!important;border-radius:17px!important}
-  .composer{padding:12px!important}
-  .send{width:52px!important;height:52px!important}
-}
-@media(prefers-reduced-motion:reduce){.quick-start button:hover,.mode:hover{transform:none!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
