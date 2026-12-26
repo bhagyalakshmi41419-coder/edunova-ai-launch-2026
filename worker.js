@@ -232,7 +232,7 @@ export default {
           tools: [{ type: "web_search_preview", search_context_size: "low" }],
           tool_choice: "auto",
           store: false,
-          instructions: systemInstruction,
+          instructions: systemInstruction + " Use web search for current facts and provide source links when available. Never claim to have searched if search was unavailable.",
           input,
           max_output_tokens: 600
         };
@@ -259,7 +259,11 @@ export default {
               .filter(item => item.type === "message")
               .flatMap(item => item.content || [])
               .filter(item => item.type === "output_text")
-              .map(item => item.text)
+              .map(item => {
+                const links = (item.annotations || []).filter(a => a.type === "url_citation" && /^https?:\/\//.test(a.url || ""));
+                const sources = [...new Map(links.map(a => [a.url, a.title || a.url])).entries()];
+                return item.text + (sources.length ? "\n\nSources:\n" + sources.map(([url, title]) => title + " — " + url).join("\n") : "");
+              })
               .join("\n");
           } else {
             upstreamStatus = apiResponse.status;
