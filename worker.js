@@ -128,6 +128,8 @@ export default {
         );
       }
 
+      const systemInstruction = MODE_INSTRUCTIONS[mode] + " Give the direct answer first. Be concise by default, use short paragraphs or bullets, avoid unnecessary introductions, and expand only when the user asks for detail. For simple questions, answer in a few sentences.";
+
       const input = messages.map(message => {
         if (!["user", "assistant"].includes(message.role) ||
             typeof message.content !== "string" ||
@@ -171,10 +173,10 @@ export default {
             body: JSON.stringify({
               model: env.EDUNOVA_MODEL || "edunova-core",
               messages: [
-                { role: "system", content: MODE_INSTRUCTIONS[mode] },
+                { role: "system", content: systemInstruction },
                 ...input
               ],
-              max_tokens: 800,
+              max_tokens: 600,
               temperature: 0.7,
               top_p: 0.8,
               top_k: 20,
@@ -230,9 +232,9 @@ export default {
           tools: [{ type: "web_search_preview", search_context_size: "low" }],
           tool_choice: "auto",
           store: false,
-          instructions: MODE_INSTRUCTIONS[mode],
+          instructions: systemInstruction,
           input,
-          max_output_tokens: 800
+          max_output_tokens: 600
         };
         try {
           let apiResponse = await fetch(apiUrl, {
@@ -288,7 +290,7 @@ export default {
                 { role: "system", content: MODE_INSTRUCTIONS[mode] },
                 ...input
               ],
-              max_tokens: 1200
+              max_tokens: 800
             }
           );
           reply = aiResult?.choices?.[0]?.message?.content || aiResult?.response || "";
