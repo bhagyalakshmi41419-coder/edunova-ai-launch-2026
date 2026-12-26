@@ -28,6 +28,22 @@ EduNova AI is a responsive AI learning and creative workspace founded by Himakar
 - `worker.js` — server-side AI API routes and bounded request validation
 - `wrangler.jsonc` — Cloudflare Worker and static asset configuration
 
+## EduNova Core: self-hosted model
+
+The app-facing contract remains a single EduNova endpoint: `POST /api/chat`. The browser must never call an inference vendor directly.
+
+The Worker now supports a self-hosted, open-weight model server as the preferred and exclusive chat engine once configured. The model server must expose an OpenAI-compatible chat-completions endpoint over HTTPS (for example, a vLLM deployment). Set these Worker variables/secrets:
+
+- Variable: `EDUNOVA_INFERENCE_URL` — full HTTPS URL to the model server's `/v1/chat/completions` endpoint.
+- Secret: `EDUNOVA_INFERENCE_KEY` — optional bearer token if the model server requires authentication.
+- Variable: `EDUNOVA_MODEL` — model identifier expected by the inference server (for example, the deployed model's served name).
+
+Until `EDUNOVA_INFERENCE_URL` is configured, the existing provider path remains available during migration so the current site is not intentionally taken offline. Once the self-hosted endpoint is configured, chat requests use EduNova Core only and do not silently switch to the legacy providers.
+
+This code change does not provision GPU hardware, download model weights, or train a model. Those require a separately provisioned GPU host, a model selection whose licence permits the intended use, deployment of an inference server, and ongoing capacity/budget management. A single EduNova API does not mean unlimited usage or zero hosting cost.
+
+Recommended initial deployment: a suitable instruction-tuned open-weight model served with vLLM on a GPU host. Start with a modest model and benchmark latency, context length, quality and concurrency before selecting larger hardware. Fine-tuning is a later stage after collecting consented, privacy-safe educational examples and evaluation tests.
+
 ## AI configuration
 
 The specialist chat modes and Study Camera routes use the OpenAI Responses API. The modes are focused instruction profiles over the configured model, not 12 separately trained models. Configure these Cloudflare Worker secrets/variables:
