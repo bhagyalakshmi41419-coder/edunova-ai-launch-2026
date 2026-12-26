@@ -407,6 +407,7 @@ async function studio(request, env, url) {
     const body=await readJsonLimited(request,12000);
     const prompt=typeof body.prompt==="string"?body.prompt.trim():"";
     if(!prompt || prompt.length>3000) return fail("Enter a prompt of up to 3000 characters.");
+    if (!["/api/studio/image","/api/studio/video"].includes(url.pathname)) return fail("Unknown tool",404);
     const mediaKind = url.pathname === "/api/studio/image" ? "image" : "video";
     if (!env.MEDIA_LIMITER) return fail("Media usage limits are not configured yet. Please try again after the service update.",503);
     const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
