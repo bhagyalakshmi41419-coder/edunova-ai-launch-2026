@@ -55,6 +55,47 @@ const MODE_INSTRUCTIONS = {
   debate: "You are EduNova Debate AI. Help develop balanced arguments, counterarguments, evidence plans, and respectful discussion. Separate factual claims from opinions."
 };
 
+
+function streamResponsesAsChat(response) {
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  return new ReadableStream({
+    async start(controller) {
+      let buffer = "";
+      const emit = value => controller.enqueue(new TextEncoder().encode(value));
+      const processFrame = frame => {
+        const data = frame.split("\n").filter(line => line.startsWith("data:")).map(line => line.slice(5).trim()).join("\n");
+        if (!data || data === "[DONE]") return;
+        let event;
+        try { event = JSON.parse(data); } catch { return; }
+        if (event.type === "response.output_text.delta" && typeof event.delta === "string") {
+          emit("data: " + JSON.stringify({choices:[{delta:{content:event.delta}}]}) + "\n\n");
+        } else if (event.type === "error" || event.type === "response.failed") {
+          const message = event.error?.message || event.response?.error?.message || "The AI stream failed.";
+          emit("data: " + JSON.stringify({error:{message}}) + "\n\n");
+        }
+      };
+      try {
+        while (true) {
+          const part = await reader.read();
+          if (part.done) break;
+          buffer += decoder.decode(part.value, {stream:true});
+          const frames = buffer.split("\n\n");
+          buffer = frames.pop() || "";
+          for (const frame of frames) processFrame(frame);
+        }
+        buffer += decoder.decode();
+        if (buffer.trim()) processFrame(buffer);
+        emit("data: [DONE]\n\n");
+        controller.close();
+      } catch (error) {
+        emit("data: " + JSON.stringify({error:{message:"The AI stream was interrupted. Please try again."}}) + "\n\n");
+        controller.close();
+      }
+    }
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -238,7 +279,8 @@ export default {
           store: false,
           instructions: systemInstruction + " Use web search for current facts and provide source links when available. Never claim to have searched if search was unavailable.",
           input,
-          max_output_tokens: 600
+          max_output_tokens: 450,
+          stream: true
         };
         try {
           let apiResponse = await fetch(apiUrl, {
@@ -258,6 +300,12 @@ export default {
             result = await apiResponse.json();
           }
 
+          if (apiResponse.ok && apiResponse.headers.get("content-type")?.includes("text/event-stream") && apiResponse.body) {
+            return new Response(streamResponsesAsChat(apiResponse), {
+              status: 200,
+              headers: { ...headers, "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" }
+            });
+          }
           if (apiResponse.ok) {
             reply = (result.output || [])
               .filter(item => item.type === "message")
@@ -356,6 +404,18 @@ async function studio(request, env, url) {
     const body=await readJsonLimited(request,12000);
     const prompt=typeof body.prompt==="string"?body.prompt.trim():"";
     if(!prompt || prompt.length>3000) return fail("Enter a prompt of up to 3000 characters.");
+    const mediaKind = url.pathname === "/api/studio/image" ? "image" : "video";
+    if (!env.MEDIA_LIMITER) return fail("Media usage limits are not configured yet. Please try again after the service update.",503);
+    const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+    const mediaLimit = Math.max(1, Math.min(10, Number(mediaKind === "image" ? env.IMAGE_DAILY_LIMIT || 3 : env.VIDEO_DAILY_LIMIT || 1)));
+    const limiterId = env.MEDIA_LIMITER.idFromName(mediaKind + ":" + clientIp);
+    const limiter = env.MEDIA_LIMITER.get(limiterId);
+    const limitResponse = await limiter.fetch("https://media-limit/check", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({limit:mediaLimit,kind:mediaKind})
+    });
+    const limitState = await limitResponse.json();
+    if (!limitState.allowed) return fail("Daily " + mediaKind + " generation limit reached (" + mediaLimit + " per day). Please try again tomorrow.",429);
     if(url.pathname==="/api/studio/image"){
       if(!env.OPENAI_API_KEY) return fail("Image generation needs an API key.",503);
       const r=await fetch("https://api.openai.com/v1/images/generations",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+env.OPENAI_API_KEY},body:JSON.stringify({model:env.IMAGE_MODEL||"gpt-image-1",prompt,size:"1024x1024",n:1})});
@@ -383,7 +443,7 @@ async function studio(request, env, url) {
       }
       const b64=d.data?.[0]?.b64_json;
       if(!b64) return fail("No image returned.",502);
-      return Response.json({image:"data:image/png;base64,"+b64},{headers});
+      return Response.json({image:"data:image/png;base64,"+b64,usage:limitState},{headers});
     }
     if(url.pathname==="/api/studio/video"){
       if(!env.VIDEO_API_URL || !env.VIDEO_API_KEY) return fail("Video provider is not configured yet.",503);
@@ -393,7 +453,7 @@ async function studio(request, env, url) {
       const d=await r.json();
       if(!r.ok) return fail("Video provider failed.",502);
       if(typeof d.video_url!=="string" || !d.video_url.startsWith("https://")) return fail("Video provider must return an HTTPS video_url.",502);
-      return Response.json({video:d.video_url},{headers});
+      return Response.json({video:d.video_url,usage:limitState},{headers});
     }
     return fail("Unknown tool",404);
   }catch(e){
@@ -422,5 +482,25 @@ async function studyCamera(request, env, url) {
   } catch (error) {
     if (error instanceof RequestBodyError) return fail(error.message,error.status);
     return fail("Unable to process the image.",502);
+  }
+}
+
+ 
+export class MediaDailyLimiter {
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; }
+  async fetch(request) {
+    if (request.method !== "POST") return Response.json({error:"Method not allowed"},{status:405});
+    const body = await request.json().catch(() => ({}));
+    const limit = Math.max(1, Math.min(10, Number(body.limit) || 1));
+    const today = new Date().toISOString().slice(0,10);
+    const result = await this.ctx.storage.transaction(async txn => {
+      const saved = await txn.get("daily") || {date:today,count:0};
+      const current = saved.date === today ? saved : {date:today,count:0};
+      if (current.count >= limit) return {allowed:false,used:current.count,limit,remaining:0};
+      current.count += 1;
+      await txn.put("daily",current);
+      return {allowed:true,used:current.count,limit,remaining:Math.max(0,limit-current.count)};
+    });
+    return Response.json(result,{headers:{"Cache-Control":"no-store"}});
   }
 }
