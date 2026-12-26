@@ -56,23 +56,44 @@ const MODE_INSTRUCTIONS = {
 };
 
 
-function streamResponsesAsChat(response) {
+function streamResponsesAsChat(response, fallback) {
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   return new ReadableStream({
     async start(controller) {
       let buffer = "";
+      let emittedText = false;
+      let fallbackUsed = false;
       const emit = value => controller.enqueue(new TextEncoder().encode(value));
-      const processFrame = frame => {
+      const emitText = value => {
+        if (typeof value !== "string" || !value) return;
+        emittedText = true;
+        emit("data: " + JSON.stringify({choices:[{delta:{content:value}}]}) + "\n\n");
+      };
+      const recover = async message => {
+        if (emittedText || fallbackUsed || !fallback) {
+          emit("data: " + JSON.stringify({error:{message}}) + "\n\n");
+          return;
+        }
+        fallbackUsed = true;
+        try {
+          const backupText = await fallback();
+          if (typeof backupText === "string" && backupText.trim()) emitText(backupText);
+          else emit("data: " + JSON.stringify({error:{message:"The backup AI service returned an empty reply. Please try again."}}) + "\n\n");
+        } catch (error) {
+          emit("data: " + JSON.stringify({error:{message:"The primary AI service is out of credits and the backup service is temporarily unavailable. Please try again later."}}) + "\n\n");
+        }
+      };
+      const processFrame = async frame => {
         const data = frame.split("\n").filter(line => line.startsWith("data:")).map(line => line.slice(5).trim()).join("\n");
         if (!data || data === "[DONE]") return;
         let event;
         try { event = JSON.parse(data); } catch { return; }
         if (event.type === "response.output_text.delta" && typeof event.delta === "string") {
-          emit("data: " + JSON.stringify({choices:[{delta:{content:event.delta}}]}) + "\n\n");
+          emitText(event.delta);
         } else if (event.type === "error" || event.type === "response.failed") {
           const message = event.error?.message || event.response?.error?.message || "The AI stream failed.";
-          emit("data: " + JSON.stringify({error:{message}}) + "\n\n");
+          await recover(message);
         }
       };
       try {
@@ -82,14 +103,15 @@ function streamResponsesAsChat(response) {
           buffer += decoder.decode(part.value, {stream:true});
           const frames = buffer.split("\n\n");
           buffer = frames.pop() || "";
-          for (const frame of frames) processFrame(frame);
+          for (const frame of frames) await processFrame(frame);
         }
         buffer += decoder.decode();
-        if (buffer.trim()) processFrame(buffer);
+        if (buffer.trim()) await processFrame(buffer);
         emit("data: [DONE]\n\n");
         controller.close();
       } catch (error) {
-        emit("data: " + JSON.stringify({error:{message:"The AI stream was interrupted. Please try again."}}) + "\n\n");
+        await recover("The AI stream was interrupted. Please try again.");
+        emit("data: [DONE]\n\n");
         controller.close();
       }
     }
@@ -304,7 +326,14 @@ export default {
           }
 
           if (apiResponse.ok && apiResponse.headers.get("content-type")?.includes("text/event-stream") && apiResponse.body) {
-            return new Response(streamResponsesAsChat(apiResponse), {
+            return new Response(streamResponsesAsChat(apiResponse, async () => {
+              if (!env.AI || typeof env.AI.run !== "function") throw new Error("Workers AI backup is not configured");
+              const backup = await env.AI.run(env.WORKERS_AI_MODEL || "@cf/zai-org/glm-4.7-flash", {
+                messages: [{ role: "system", content: MODE_INSTRUCTIONS[mode] || "You are EduNova, a helpful assistant. Answer clearly and concisely." }, ...input],
+                max_tokens: 800
+              });
+              return backup?.choices?.[0]?.message?.content || backup?.response || "";
+            }), {
               status: 200,
               headers: { ...headers, "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" }
             });
