@@ -286,7 +286,10 @@ export default {
           let apiResponse = await fetch(apiUrl, {
             method: "POST", headers: apiHeaders, body: JSON.stringify(payload)
           });
-          let result = await apiResponse.json();
+          let result = {};
+          if (!apiResponse.headers.get("content-type")?.includes("text/event-stream")) {
+            result = await apiResponse.json().catch(() => ({}));
+          }
 
           // Retry without optional web search only when the tool payload itself
           // appears unsupported. Never repeat 429 or server failures.
