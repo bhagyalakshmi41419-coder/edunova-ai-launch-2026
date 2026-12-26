@@ -5,6 +5,11 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-25",
   "ai": { "binding": "AI" },
+  "durable_objects": {
+    "bindings": [{ "name": "MEDIA_LIMITER", "class_name": "MediaDailyLimiter" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MediaDailyLimiter"] }],
+  "vars": { "IMAGE_DAILY_LIMIT": "3", "VIDEO_DAILY_LIMIT": "1" },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
