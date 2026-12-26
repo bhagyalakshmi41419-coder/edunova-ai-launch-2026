@@ -167,19 +167,31 @@ export default {
           const inferenceResponse = await fetch(inferenceUrl.href, {
             method: "POST",
             headers: inferenceHeaders,
-            signal: AbortSignal.timeout(60000),
+            signal: AbortSignal.timeout(45000),
             body: JSON.stringify({
               model: env.EDUNOVA_MODEL || "edunova-core",
               messages: [
                 { role: "system", content: MODE_INSTRUCTIONS[mode] },
                 ...input
               ],
-              max_tokens: 1200,
-              temperature: 0.6,
-              stream: false
+              max_tokens: 800,
+              temperature: 0.45,
+              stream: true
             })
           });
           const inferenceResult = await inferenceResponse.json();
+          if (inferenceResponse.ok && inferenceResponse.headers.get("content-type")?.includes("text/event-stream") && inferenceResponse.body) {
+            // Relay generated tokens so the workspace can display the answer immediately.
+            return new Response(inferenceResponse.body, {
+              status: 200,
+              headers: {
+                "Content-Type": "text/event-stream; charset=utf-8",
+                "Cache-Control": "no-cache, no-transform",
+                "X-Accel-Buffering": "no",
+                ...headers
+              }
+            });
+          }
           if (inferenceResponse.ok) {
             reply = inferenceResult?.choices?.[0]?.message?.content || "";
           } else {
@@ -216,7 +228,7 @@ export default {
           store: false,
           instructions: MODE_INSTRUCTIONS[mode],
           input,
-          max_output_tokens: 1200
+          max_output_tokens: 800
         };
         try {
           let apiResponse = await fetch(apiUrl, {
