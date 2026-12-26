@@ -21,5 +21,18 @@ const go=document.createElement('button');go.textContent='Generate';const close=
 go.onclick=async()=>{if(!input.value.trim())return;go.disabled=true;result.textContent='Generating…';try{const r=await fetch('/api/studio/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:input.value})});const d=await r.json();if(!r.ok)throw Error(d.error||'Generation failed');if(d.usage)limits.textContent='Today: '+d.usage.used+' / '+d.usage.limit+' used · '+d.usage.remaining+' remaining';result.replaceChildren();if(kind==='image'&&d.image){const img=document.createElement('img');img.src=d.image;img.style.cssText='width:100%;border-radius:12px';result.append(img);const a=document.createElement('a');a.href=d.image;a.download=d.image.startsWith('data:image/jpeg')?'edunova-image.jpg':'edunova-image.png';a.textContent='Download image';result.append(a);if(d.provider)limits.textContent+=' · Generated with '+(d.provider==='backup'?'backup AI':'primary AI')}else if(kind==='video'&&d.video){const v=document.createElement('video');v.src=d.video;v.controls=true;v.style.width='100%';result.append(v)}else throw Error('The service returned no media. Please try again.');}catch(e){result.textContent=e.message}finally{go.disabled=false}};
 panel.append(title,limits,input,go,result,close);overlay.append(panel);document.body.append(overlay);input.focus();
 }
-btn('🖼 Image Studio',()=>studio('image'));btn('🎬 Video Studio',()=>studio('video'));
+btn('🖼 Image Studio',()=>studio('image'));
+const videoButton=btn('🎬 Video Studio · checking…',()=>studio('video'));
+videoButton.disabled=true;videoButton.style.opacity='.55';videoButton.style.cursor='not-allowed';
+fetch('/api/health',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(health=>{
+  if(health?.capabilities?.videoGeneration){
+    videoButton.disabled=false;videoButton.textContent='🎬 Video Studio';videoButton.style.opacity='';videoButton.style.cursor='pointer';videoButton.title='';
+  }else{
+    videoButton.textContent='🎬 Video Studio · not connected';
+    videoButton.title='Video generation is unavailable until the account owner connects a video provider.';
+  }
+}).catch(()=>{
+  videoButton.textContent='🎬 Video Studio · unavailable';
+  videoButton.title='Could not check video provider status.';
+});
 })();
