@@ -28,6 +28,12 @@ EduNova AI is a responsive AI learning and creative workspace founded by Himakar
 - `worker.js` — server-side AI API routes and bounded request validation
 - `wrangler.jsonc` — Cloudflare Worker and static asset configuration
 
+## Faster chat responses
+
+When the self-hosted inference endpoint supports OpenAI-compatible Server-Sent Events, EduNova relays generated tokens to the browser as they arrive. The workspace renders each token progressively rather than waiting for the complete answer. The chat request keeps a shorter recent context window and uses a moderate output cap to reduce unnecessary generation. The endpoint can still return a normal JSON completion if streaming is not supported.
+
+Streaming improves perceived responsiveness, but actual time-to-first-token and total speed depend on the selected model, GPU, quantization, server load, and network latency. For best results, enable continuous batching and prefix caching in the inference server, keep the model warm, and benchmark time-to-first-token under realistic concurrency.
+
 ## EduNova Core: self-hosted model
 
 The app-facing contract remains a single EduNova endpoint: `POST /api/chat`. The browser must never call an inference vendor directly.
