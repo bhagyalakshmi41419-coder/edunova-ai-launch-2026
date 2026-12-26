@@ -1,0 +1,13 @@
+{
+  "packageId": "com.edunova.ai",
+  "host": "edunova-ai-launch-2026.bhagyalakshmi41419.workers.dev",
+  "name": "EduNova AI",
+  "launcherName": "EduNova",
+  "display": "standalone",
+  "startUrl": "/",
+  "themeColor": "#100b22",
+  "backgroundColor": "#0b0815",
+  "iconUrl": "https://edunova-ai-launch-2026.bhagyalakshmi41419.workers.dev/icons/edunova.svg",
+  "generatorApp": "Bubblewrap",
+  "webManifestUrl": "https://edunova-ai-launch-2026.bhagyalakshmi41419.workers.dev/manifest.webmanifest"
+}
