@@ -143,34 +143,45 @@ export default {
         return Response.json({ error: "Please shorten this conversation before sending." }, { status: 413, headers });
       }
 
-      const apiResponse = await fetch(
-        "https://api.openai.com/v1/responses",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${env.OPENAI_API_KEY}`
-          },
-          body: JSON.stringify({
-            model: env.CHAT_MODEL || MODEL,
-            tools: [{ type: "web_search_preview", search_context_size: "low" }],
-            tool_choice: "auto",
-            store: false,
-            instructions: MODE_INSTRUCTIONS[mode],
-            input,
-            max_output_tokens: 1200
-          })
-        }
-      );
+      const apiUrl = "https://api.openai.com/v1/responses";
+      const apiHeaders = {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${env.OPENAI_API_KEY}`
+      };
+      const payload = {
+        model: env.CHAT_MODEL || MODEL,
+        tools: [{ type: "web_search_preview", search_context_size: "low" }],
+        tool_choice: "auto",
+        store: false,
+        instructions: MODE_INSTRUCTIONS[mode],
+        input,
+        max_output_tokens: 1200
+      };
+      let apiResponse = await fetch(apiUrl, {
+        method: "POST", headers: apiHeaders, body: JSON.stringify(payload)
+      });
+      let result = await apiResponse.json();
 
-      const result = await apiResponse.json();
+      // Keep core chat available if the optional web-search tool is rejected.
+      if (!apiResponse.ok && payload.tools) {
+        const fallbackPayload = { ...payload };
+        delete fallbackPayload.tools;
+        delete fallbackPayload.tool_choice;
+        apiResponse = await fetch(apiUrl, {
+          method: "POST", headers: apiHeaders, body: JSON.stringify(fallbackPayload)
+        });
+        result = await apiResponse.json();
+      }
 
       if (!apiResponse.ok) {
-        console.error(JSON.stringify({ message: "OpenAI API request failed", upstreamStatus: apiResponse.status }));
-        return Response.json(
-          { error: "OpenAI could not complete the request. Check API access, model availability, and billing." },
-          { status: 502, headers }
-        );
+        const upstreamCode = result?.error?.code || result?.error?.type || "unknown";
+        console.error(JSON.stringify({ message: "OpenAI API request failed", upstreamStatus: apiResponse.status, upstreamCode }));
+        let error = "AI service could not complete the request. Please try again shortly.";
+        if (apiResponse.status === 401) error = "AI service authentication failed. The API key needs to be checked by its owner.";
+        else if (apiResponse.status === 429) error = "AI service usage limit reached. The API account owner needs to check usage and billing.";
+        else if (apiResponse.status === 403) error = "AI service access is restricted. Check the API account's model permissions.";
+        else if (apiResponse.status === 404) error = "The configured AI model is unavailable. Check the model setting.";
+        return Response.json({ error }, { status: 502, headers });
       }
 
       const reply = (result.output || [])
