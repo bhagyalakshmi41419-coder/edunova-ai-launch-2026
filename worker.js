@@ -249,7 +249,7 @@ export default {
         return Response.json({ error }, { status: 502, headers });
       }
 
-
+      return Response.json({ reply }, { headers });
 
     } catch (error) {
       if (error instanceof RequestBodyError) {
