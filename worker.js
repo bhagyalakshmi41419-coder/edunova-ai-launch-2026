@@ -56,13 +56,13 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/health") {
       if (request.method !== "GET") return Response.json({ error: "Method not allowed." }, { status: 405 });
-      const primary = Boolean(env.OPENAI_API_KEY);
-      const fallback = Boolean(env.AI && typeof env.AI.run === "function");
+      const selfHosted = Boolean(env.EDUNOVA_INFERENCE_URL);
+      const legacy = Boolean(env.OPENAI_API_KEY || (env.AI && typeof env.AI.run === "function"));
       return Response.json({
-        status: primary || fallback ? "ready" : "needs_provider",
-        providers: { primary: primary ? "configured" : "not_configured", fallback: fallback ? "configured" : "not_configured" },
-        appMessageLimit: "none",
-        note: "Provider usage and platform capacity limits still apply."
+        status: selfHosted || legacy ? "ready" : "needs_model_host",
+        engine: selfHosted ? "edunova_self_hosted" : legacy ? "legacy_transition" : "not_configured",
+        selfHostedModel: selfHosted ? (env.EDUNOVA_MODEL || "configured") : "not_configured",
+        note: "The EduNova API is the single app-facing gateway. Model hosting capacity and usage limits still apply."
       }, { headers: { "Cache-Control": "no-store" } });
     }
     if (url.pathname === "/api/study-camera") return studyCamera(request, env, url);
@@ -150,9 +150,60 @@ export default {
       let reply = "";
       let upstreamStatus = 0;
 
+      // EduNova-owned inference server. It must expose an OpenAI-compatible
+      // POST /v1/chat/completions endpoint over HTTPS. The browser only calls
+      // /api/chat; model-host credentials remain in Worker secrets.
+      const hasSelfHostedEngine = Boolean(env.EDUNOVA_INFERENCE_URL);
+      if (hasSelfHostedEngine) {
+        try {
+          const inferenceUrl = new URL(env.EDUNOVA_INFERENCE_URL);
+          if (inferenceUrl.protocol !== "https:") {
+            throw new Error("EDUNOVA_INFERENCE_URL must use HTTPS.");
+          }
+          const inferenceHeaders = { "Content-Type": "application/json" };
+          if (env.EDUNOVA_INFERENCE_KEY) {
+            inferenceHeaders.Authorization = `Bearer ${env.EDUNOVA_INFERENCE_KEY}`;
+          }
+          const inferenceResponse = await fetch(inferenceUrl.href, {
+            method: "POST",
+            headers: inferenceHeaders,
+            signal: AbortSignal.timeout(60000),
+            body: JSON.stringify({
+              model: env.EDUNOVA_MODEL || "edunova-core",
+              messages: [
+                { role: "system", content: MODE_INSTRUCTIONS[mode] },
+                ...input
+              ],
+              max_tokens: 1200,
+              temperature: 0.6,
+              stream: false
+            })
+          });
+          const inferenceResult = await inferenceResponse.json();
+          if (inferenceResponse.ok) {
+            reply = inferenceResult?.choices?.[0]?.message?.content || "";
+          } else {
+            upstreamStatus = inferenceResponse.status;
+            console.error(JSON.stringify({
+              message: "EduNova self-hosted inference failed",
+              upstreamStatus,
+              upstreamError: inferenceResult?.error?.message || "unknown"
+            }));
+          }
+        } catch (inferenceError) {
+          console.error(JSON.stringify({
+            message: "EduNova self-hosted inference request failed",
+            error: inferenceError instanceof Error ? inferenceError.message : "Unknown error"
+          }));
+        }
+      }
+
+      // Temporary migration compatibility: legacy providers are used only
+      // until the self-hosted model endpoint is configured. Once configured,
+      // EduNova Core is the sole chat engine; no silent provider switching.
       // Primary provider: OpenAI. Do not retry quota/rate-limit failures,
       // because a second request would only consume more capacity.
-      if (env.OPENAI_API_KEY) {
+      if (!hasSelfHostedEngine && env.OPENAI_API_KEY) {
         const apiUrl = "https://api.openai.com/v1/responses";
         const apiHeaders = {
           "Content-Type": "application/json",
@@ -212,7 +263,7 @@ export default {
 
       // Secondary provider: Cloudflare Workers AI, when an AI binding is
       // configured by the account owner. It is intentionally optional.
-      if (!reply && env.AI && typeof env.AI.run === "function") {
+      if (!hasSelfHostedEngine && !reply && env.AI && typeof env.AI.run === "function") {
         try {
           const aiResult = await env.AI.run(
             env.WORKERS_AI_MODEL || "@cf/zai-org/glm-4.7-flash",
@@ -238,11 +289,15 @@ export default {
       }
 
       if (!reply) {
-        if (!env.OPENAI_API_KEY && !(env.AI && typeof env.AI.run === "function")) {
+        if (!hasSelfHostedEngine && !env.OPENAI_API_KEY && !(env.AI && typeof env.AI.run === "function")) {
           return Response.json({ error: "No AI provider is configured yet. The account owner must connect an approved provider." }, { status: 503, headers });
         }
-        let error = "AI providers are temporarily unavailable. Please try again shortly.";
-        if (upstreamStatus === 429) error = "The primary AI usage or rate limit was reached, and the backup provider is not available. Please try again later.";
+        let error = hasSelfHostedEngine
+          ? "EduNova Core is temporarily unavailable. Please try again shortly."
+          : "AI providers are temporarily unavailable. Please try again shortly.";
+        if (upstreamStatus === 429) error = hasSelfHostedEngine
+          ? "EduNova Core is at its current capacity. Please try again later."
+          : "The primary AI usage or rate limit was reached, and the backup provider is not available. Please try again later.";
         else if (upstreamStatus === 401) error = "The primary AI provider rejected its credentials. The account owner needs to check its API key.";
         else if (upstreamStatus === 403) error = "The primary AI provider denied access. The account owner needs to check model permissions.";
         else if (upstreamStatus === 404) error = "The configured primary AI model is unavailable.";
