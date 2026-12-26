@@ -85,7 +85,7 @@ function render(){
   ["Explain a difficult topic simply","Quiz me on a subject","Help me write a story"].forEach(t=>$("novaPrompts").append(button(t,()=>{$("dashPrompt").value=t;$("dashPrompt").focus()})));
  }else c.messages.forEach(m=>{const d=document.createElement("div");d.className="message "+m.role;d.textContent=m.content;area.append(d)});
  const mode=document.createElement("select");mode.id="dashMode";mode.setAttribute("aria-label","Assistant mode");["Study AI","Coding AI","Writing AI","Research AI","Math AI","Language AI","Document AI","Presentation AI","Creative AI","Data AI","Career AI","Debate AI","Quiz AI","Flashcards AI","Study Planner AI","Science Lab AI"].forEach(m=>{const o=document.createElement("option");o.textContent=m;o.value=m;o.selected=m===c.mode;mode.append(o)});mode.onchange=()=>{c.mode=mode.value;save()};$("dashStatus").replaceChildren(mode);
- const info=document.createElement("span");info.textContent=c.busy?"Working on your answer…":"Chats are saved in this browser on this device."; $("dashStatus").append(info);
+ const info=document.createElement("span");info.textContent=c.busy?"Working on your answer…":"Checking AI service…"; $("dashStatus").append(info);
  $("dashCompose").querySelector('button[type="submit"]').disabled=!!c.busy;area.scrollTop=area.scrollHeight;
 }
 
@@ -118,4 +118,15 @@ async function send(e){
 }
 $("dashCompose").addEventListener("submit",send);$("dashPrompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("dashCompose").requestSubmit()}});
 if(!chats.length)newChat();else{chats.forEach(c=>c.busy=false);active=chats[0].id;render()}
+(async()=>{
+ const info=$("dashStatus").querySelector("span");
+ try{
+  const response=await fetch("/api/health",{cache:"no-store"});
+  const health=await response.json();
+  if(!response.ok)throw Error("unavailable");
+  info.textContent=health.status==="ready"
+   ?"AI service connected · Provider usage limits may apply · Chats saved on this device"
+   :"AI interface ready · Model provider needs configuration · Usage depends on provider";
+ }catch{info.textContent="AI service status unavailable · Check connection · Chats saved on this device"}
+})();
 })();
