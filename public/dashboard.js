@@ -27,6 +27,7 @@ const style=document.createElement("style");style.textContent=`
 .nova-kicker{font-size:11px;font-weight:800;letter-spacing:2px;color:#bfa8ff}
 #dashWelcome h1{font-size:clamp(28px,4vw,46px);letter-spacing:-1.5px;margin:12px 0;background:linear-gradient(100deg,#fff,#cbb7ff,#83d7ed);color:transparent;background-clip:text}
 #dashWelcome p{color:#c0b4d3;line-height:1.6;max-width:460px;margin:0 auto 22px}
+.nova-founder{margin:18px auto 0!important;color:#8f83a6!important;font-size:11px!important;letter-spacing:.25px}.nova-founder strong{color:#cbb8f5;font-weight:700}
 #dashModes,#novaPrompts{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 #dashModes button{padding:12px 14px;background:linear-gradient(135deg,#2d2146,#19132b);font-weight:650}
 #novaIdeas{margin:22px auto 0;color:#c8b8e4;font-size:12px}
@@ -79,7 +80,7 @@ function render(){
  });
  const area=$("dashMessages");area.replaceChildren();
  if(!c.messages.length){
-  const w=document.createElement("div");w.id="dashWelcome";w.innerHTML='<div class="nova-mark" aria-hidden="true">✦</div><div class="nova-kicker">EDUNOVA · AI LEARNING SPACE</div><h1>What will you learn today?</h1><p>Explore subjects, write code, research ideas and learn at your own pace.</p><div id="dashModes"></div><div id="novaIdeas"><span>✨ Try a quick start</span><div id="novaPrompts"></div></div>';area.append(w);
+  const w=document.createElement("div");w.id="dashWelcome";w.innerHTML='<div class="nova-mark" aria-hidden="true">✦</div><div class="nova-kicker">EDUNOVA · AI LEARNING SPACE</div><h1>What will you learn today?</h1><p>Explore subjects, write code, research ideas and learn at your own pace.</p><p class="nova-founder">Founded &amp; created by <strong>Himakarthik Saladagu</strong></p><div id="dashModes"></div><div id="novaIdeas"><span>✨ Try a quick start</span><div id="novaPrompts"></div></div>';area.append(w);
   ["Study AI","Coding AI","Writing AI","Research AI","Math AI","Language AI","Document AI","Presentation AI","Creative AI","Data AI","Career AI","Debate AI"].forEach((m,i)=>$("dashModes").append(button(["📚","💻","✍️","🔎"][i]+"  "+m,()=>{c.mode=m;save();render()},c.mode===m)));
   ["Explain a difficult topic simply","Quiz me on a subject","Help me write a story"].forEach(t=>$("novaPrompts").append(button(t,()=>{$("dashPrompt").value=t;$("dashPrompt").focus()})));
  }else c.messages.forEach(m=>{const d=document.createElement("div");d.className="message "+m.role;d.textContent=m.content;area.append(d)});
