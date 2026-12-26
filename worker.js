@@ -54,6 +54,17 @@ const MODE_INSTRUCTIONS = {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/health") {
+      if (request.method !== "GET") return Response.json({ error: "Method not allowed." }, { status: 405 });
+      const primary = Boolean(env.OPENAI_API_KEY);
+      const fallback = Boolean(env.AI && typeof env.AI.run === "function");
+      return Response.json({
+        status: primary || fallback ? "ready" : "needs_provider",
+        providers: { primary: primary ? "configured" : "not_configured", fallback: fallback ? "configured" : "not_configured" },
+        appMessageLimit: "none",
+        note: "Provider usage and platform capacity limits still apply."
+      }, { headers: { "Cache-Control": "no-store" } });
+    }
     if (url.pathname === "/api/study-camera") return studyCamera(request, env, url);
     if (url.pathname.startsWith("/api/studio/")) return studio(request, env, url);
 
@@ -92,13 +103,6 @@ export default {
 
     if (!request.headers.get("Content-Type")?.toLowerCase().includes("application/json")) {
       return Response.json({ error: "Content-Type must be application/json." }, { status: 415, headers });
-    }
-
-    if (!env.OPENAI_API_KEY) {
-      return Response.json(
-        { error: "OpenAI API key is not configured." },
-        { status: 500, headers }
-      );
     }
 
     try {
@@ -143,62 +147,109 @@ export default {
         return Response.json({ error: "Please shorten this conversation before sending." }, { status: 413, headers });
       }
 
-      const apiUrl = "https://api.openai.com/v1/responses";
-      const apiHeaders = {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${env.OPENAI_API_KEY}`
-      };
-      const payload = {
-        model: env.CHAT_MODEL || MODEL,
-        tools: [{ type: "web_search_preview", search_context_size: "low" }],
-        tool_choice: "auto",
-        store: false,
-        instructions: MODE_INSTRUCTIONS[mode],
-        input,
-        max_output_tokens: 1200
-      };
-      let apiResponse = await fetch(apiUrl, {
-        method: "POST", headers: apiHeaders, body: JSON.stringify(payload)
-      });
-      let result = await apiResponse.json();
+      let reply = "";
+      let upstreamStatus = 0;
 
-      // Keep core chat available if the optional web-search tool is rejected.
-      if (!apiResponse.ok && payload.tools) {
-        const fallbackPayload = { ...payload };
-        delete fallbackPayload.tools;
-        delete fallbackPayload.tool_choice;
-        apiResponse = await fetch(apiUrl, {
-          method: "POST", headers: apiHeaders, body: JSON.stringify(fallbackPayload)
-        });
-        result = await apiResponse.json();
+      // Primary provider: OpenAI. Do not retry quota/rate-limit failures,
+      // because a second request would only consume more capacity.
+      if (env.OPENAI_API_KEY) {
+        const apiUrl = "https://api.openai.com/v1/responses";
+        const apiHeaders = {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${env.OPENAI_API_KEY}`
+        };
+        const payload = {
+          model: env.CHAT_MODEL || MODEL,
+          tools: [{ type: "web_search_preview", search_context_size: "low" }],
+          tool_choice: "auto",
+          store: false,
+          instructions: MODE_INSTRUCTIONS[mode],
+          input,
+          max_output_tokens: 1200
+        };
+        try {
+          let apiResponse = await fetch(apiUrl, {
+            method: "POST", headers: apiHeaders, body: JSON.stringify(payload)
+          });
+          let result = await apiResponse.json();
+
+          // Retry without optional web search only when the tool payload itself
+          // appears unsupported. Never repeat 429 or server failures.
+          if (!apiResponse.ok && [400, 422].includes(apiResponse.status)) {
+            const fallbackPayload = { ...payload };
+            delete fallbackPayload.tools;
+            delete fallbackPayload.tool_choice;
+            apiResponse = await fetch(apiUrl, {
+              method: "POST", headers: apiHeaders, body: JSON.stringify(fallbackPayload)
+            });
+            result = await apiResponse.json();
+          }
+
+          if (apiResponse.ok) {
+            reply = (result.output || [])
+              .filter(item => item.type === "message")
+              .flatMap(item => item.content || [])
+              .filter(item => item.type === "output_text")
+              .map(item => item.text)
+              .join("\n");
+          } else {
+            upstreamStatus = apiResponse.status;
+            console.error(JSON.stringify({
+              message: "Primary AI provider failed",
+              provider: "openai",
+              upstreamStatus,
+              upstreamCode: result?.error?.code || result?.error?.type || "unknown"
+            }));
+          }
+        } catch (providerError) {
+          console.error(JSON.stringify({
+            message: "Primary AI provider request threw",
+            provider: "openai",
+            error: providerError instanceof Error ? providerError.message : "Unknown error"
+          }));
+        }
       }
 
-      if (!apiResponse.ok) {
-        const upstreamCode = result?.error?.code || result?.error?.type || "unknown";
-        console.error(JSON.stringify({ message: "OpenAI API request failed", upstreamStatus: apiResponse.status, upstreamCode }));
-        let error = "AI service could not complete the request. Please try again shortly.";
-        if (apiResponse.status === 401) error = "AI service authentication failed. The API key needs to be checked by its owner.";
-        else if (apiResponse.status === 429) error = "AI service usage limit reached. The API account owner needs to check usage and billing.";
-        else if (apiResponse.status === 403) error = "AI service access is restricted. Check the API account's model permissions.";
-        else if (apiResponse.status === 404) error = "The configured AI model is unavailable. Check the model setting.";
+      // Secondary provider: Cloudflare Workers AI, when an AI binding is
+      // configured by the account owner. It is intentionally optional.
+      if (!reply && env.AI && typeof env.AI.run === "function") {
+        try {
+          const aiResult = await env.AI.run(
+            env.WORKERS_AI_MODEL || "@cf/zai-org/glm-4.7-flash",
+            {
+              messages: [
+                { role: "system", content: MODE_INSTRUCTIONS[mode] },
+                ...input
+              ],
+              max_tokens: 1200
+            }
+          );
+          reply = aiResult?.choices?.[0]?.message?.content || aiResult?.response || "";
+          if (reply) {
+            console.log(JSON.stringify({ message: "Chat answered by fallback provider", provider: "cloudflare_workers_ai" }));
+          }
+        } catch (fallbackError) {
+          console.error(JSON.stringify({
+            message: "Fallback AI provider failed",
+            provider: "cloudflare_workers_ai",
+            error: fallbackError instanceof Error ? fallbackError.message : "Unknown error"
+          }));
+        }
+      }
+
+      if (!reply) {
+        if (!env.OPENAI_API_KEY && !(env.AI && typeof env.AI.run === "function")) {
+          return Response.json({ error: "No AI provider is configured yet. The account owner must connect an approved provider." }, { status: 503, headers });
+        }
+        let error = "AI providers are temporarily unavailable. Please try again shortly.";
+        if (upstreamStatus === 429) error = "The primary AI usage or rate limit was reached, and the backup provider is not available. Please try again later.";
+        else if (upstreamStatus === 401) error = "The primary AI provider rejected its credentials. The account owner needs to check its API key.";
+        else if (upstreamStatus === 403) error = "The primary AI provider denied access. The account owner needs to check model permissions.";
+        else if (upstreamStatus === 404) error = "The configured primary AI model is unavailable.";
         return Response.json({ error }, { status: 502, headers });
       }
 
-      const reply = (result.output || [])
-        .filter(item => item.type === "message")
-        .flatMap(item => item.content || [])
-        .filter(item => item.type === "output_text")
-        .map(item => item.text)
-        .join("\n");
 
-      if (!reply) {
-        return Response.json(
-          { error: "OpenAI returned an empty response." },
-          { status: 502, headers }
-        );
-      }
-
-      return Response.json({ reply }, { headers });
 
     } catch (error) {
       if (error instanceof RequestBodyError) {
