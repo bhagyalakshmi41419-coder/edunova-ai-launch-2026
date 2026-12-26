@@ -102,18 +102,31 @@ $("dashTools").onclick=()=>{root.hidden=true;root.style.display="none";main.hidd
 async function send(e){
  e.preventDefault();const c=current(),t=$("dashPrompt").value.trim();if(!c||c.busy||!t)return;
  $("dashPrompt").value="";if(!c.messages.length)c.title=t.slice(0,36);c.messages.push({role:"user",content:t});c.updatedAt=Date.now();c.busy=true;save();render();
- try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:c.mode,messages:c.messages.slice(-8)})});
- const pending=document.createElement("div");pending.className="message assistant";pending.textContent="Connecting…";$("dashMessages").append(pending);
- if(!r.ok){const err=await r.json().catch(()=>({}));throw Error(err.error||"AI service unavailable")}
- if(r.headers.get("content-type")?.includes("text/event-stream")){
-  const reader=r.body.getReader(),decoder=new TextDecoder();let buffer="",answer="";
-  while(true){const part=await reader.read();if(part.done)break;buffer+=decoder.decode(part.value,{stream:true});const lines=buffer.split("\n");buffer=lines.pop()||"";
-   for(const line of lines){if(!line.startsWith("data:"))continue;const raw=line.slice(5).trim();if(!raw||raw==="[DONE]")continue;try{const event=JSON.parse(raw);const delta=event.choices?.[0]?.delta?.content;if(typeof delta==="string"&&delta){answer+=delta;pending.textContent=answer;$("dashMessages").scrollTop=$("dashMessages").scrollHeight}}catch{}}
+ const pending=document.createElement("div");pending.className="message assistant";pending.textContent="Connecting to EduNova…";$("dashMessages").append(pending);
+ try{
+  const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:c.mode,messages:c.messages.slice(-8)})});
+  if(!r.ok){const err=await r.json().catch(()=>({}));throw Error(err.error||"AI service unavailable")}
+  if(r.headers.get("content-type")?.includes("text/event-stream")){
+   if(!r.body)throw Error("The AI stream was unavailable");
+   const reader=r.body.getReader(),decoder=new TextDecoder();let buffer="",answer="";
+   const consumeLine=line=>{
+    if(!line.startsWith("data:"))return;
+    const raw=line.slice(5).trim();if(!raw||raw==="[DONE]")return;
+    let event;try{event=JSON.parse(raw)}catch{return}
+    if(event.error)throw Error(event.error.message||"The AI stream returned an error");
+    const delta=event.choices?.[0]?.delta?.content;
+    if(typeof delta==="string"&&delta){answer+=delta;pending.textContent=answer;$("dashMessages").scrollTop=$("dashMessages").scrollHeight}
+   };
+   while(true){const part=await reader.read();if(part.done)break;buffer+=decoder.decode(part.value,{stream:true});const lines=buffer.split("\n");buffer=lines.pop()||"";for(const line of lines)consumeLine(line)}
+   buffer+=decoder.decode();if(buffer.trim())consumeLine(buffer.trim());
+   if(!answer.trim())throw Error("The model returned an empty response");
+   c.messages.push({role:"assistant",content:answer});
+  }else{
+   const data=await r.json().catch(()=>({}));
+   if(typeof data.reply!=="string"||!data.reply.trim())throw Error(data.error||"AI service unavailable");
+   c.messages.push({role:"assistant",content:data.reply});
   }
-  if(!answer.trim())throw Error("The model returned an empty response");
-  c.messages.push({role:"assistant",content:answer});
- }else{const data=await r.json().catch(()=>({}));if(typeof data.reply!=="string"||!data.reply.trim())throw Error(data.error||"AI service unavailable");c.messages.push({role:"assistant",content:data.reply})}}
- catch(err){c.messages.push({role:"assistant",content:"I couldn't get a reply: "+err.message})}
+ }catch(err){c.messages.push({role:"assistant",content:"I couldn't get a reply: "+(err&&err.message?err.message:"Please try again.")})}
  finally{c.busy=false;c.updatedAt=Date.now();save();render();$("dashPrompt").focus()}
 }
 $("dashCompose").addEventListener("submit",send);$("dashPrompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("dashCompose").requestSubmit()}});
