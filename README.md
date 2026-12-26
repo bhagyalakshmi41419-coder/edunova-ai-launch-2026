@@ -69,6 +69,13 @@ Video generation is optional and requires:
 - `VIDEO_API_URL` — HTTPS endpoint for a compatible video provider.
 - `VIDEO_API_KEY` — provider credential.
 
+## Daily media limits
+
+- Image Studio allows up to **3 image requests per public IP address per UTC day** by default.
+- Video Studio allows up to **1 video request per public IP address per UTC day** by default.
+- The limits are enforced by a SQLite-backed Durable Object, not just browser storage. Change `IMAGE_DAILY_LIMIT` and `VIDEO_DAILY_LIMIT` in `wrangler.jsonc` to adjust them (the Worker clamps either value to 1–10).
+- People sharing the same network may share a quota. A failed provider request may still use one attempt. Provider access, account quotas and billing still apply.
+
 Never put API keys in browser code, public files or Git commits. API availability, model access, quotas and billing depend on the provider account. Do not promise unlimited usage.
 
 ## Data and privacy
