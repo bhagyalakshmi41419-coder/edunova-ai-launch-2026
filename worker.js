@@ -450,33 +450,39 @@ async function studio(request, env, url) {
     const limitState = await limitResponse.json();
     if (!limitState.allowed) return fail("Daily " + mediaKind + " generation limit reached (" + mediaLimit + " per day). Please try again tomorrow.",429);
     if(url.pathname==="/api/studio/image"){
-      if(!env.OPENAI_API_KEY) return fail("Image generation needs an API key.",503);
-      const r=await fetch("https://api.openai.com/v1/images/generations",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+env.OPENAI_API_KEY},body:JSON.stringify({model:env.IMAGE_MODEL||"gpt-image-1",prompt,size:"1024x1024",n:1})});
-      const d=await r.json().catch(()=>({}));
-      if(!r.ok) {
-        const providerMessage = typeof d?.error?.message === "string"
-          ? d.error.message.replace(/sk-[A-Za-z0-9_-]+/g, "[redacted]").slice(0, 240)
-          : "The image provider rejected the request.";
-        const guidance = r.status===401
-          ? "Check the API key configured in the Worker."
-          : r.status===403
-            ? "Check image-model access and project permissions."
-            : r.status===429
-              ? "The image API quota or rate limit was reached."
-              : r.status===400
-                ? "Check the image model and request settings."
-                : "Check the provider status and Worker configuration.";
-        console.error(JSON.stringify({
-          message: "EduNova image generation provider failed",
-          provider: "openai",
-          upstreamStatus: r.status,
-          upstreamCode: d?.error?.code || d?.error?.type || "unknown"
-        }));
-        return fail(`Image provider error (${r.status}): ${providerMessage} ${guidance}`,502);
+      let primaryFailure = "The primary image provider is unavailable.";
+      if(env.OPENAI_API_KEY){
+        try {
+          const r=await fetch("https://api.openai.com/v1/images/generations",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+env.OPENAI_API_KEY},body:JSON.stringify({model:env.IMAGE_MODEL||"gpt-image-1",prompt,size:"1024x1024",n:1}),signal:AbortSignal.timeout(90000)});
+          const d=await r.json().catch(()=>({}));
+          const b64=d.data?.[0]?.b64_json;
+          if(r.ok && typeof b64==="string" && b64.length>100){
+            return Response.json({image:"data:image/png;base64,"+b64,provider:"primary",usage:limitState},{headers});
+          }
+          primaryFailure = r.status===429 ? "The primary image provider reached its quota or rate limit." :
+            r.status===401 ? "The primary image provider credentials need attention." :
+            r.status===403 ? "The primary image model is not enabled for this account." :
+            "The primary image provider did not return an image.";
+          console.error(JSON.stringify({message:"Primary image provider failed",upstreamStatus:r.status,upstreamCode:d?.error?.code||d?.error?.type||"unknown"}));
+        } catch(error) {
+          primaryFailure = "The primary image provider could not be reached.";
+          console.error(JSON.stringify({message:"Primary image provider request failed",error:error instanceof Error?error.message:"unknown"}));
+        }
+      } else {
+        primaryFailure = "The primary image provider is not configured.";
       }
-      const b64=d.data?.[0]?.b64_json;
-      if(!b64) return fail("No image returned.",502);
-      return Response.json({image:"data:image/png;base64,"+b64,usage:limitState},{headers});
+      if(env.AI && typeof env.AI.run==="function"){
+        try {
+          const backup=await env.AI.run(env.WORKERS_AI_IMAGE_MODEL||"@cf/black-forest-labs/flux-1-schnell",{prompt:prompt.slice(0,2048),steps:4});
+          if(typeof backup?.image==="string" && backup.image.length>100){
+            return Response.json({image:"data:image/jpeg;charset=utf-8;base64,"+backup.image,provider:"backup",usage:limitState},{headers});
+          }
+          throw new Error("Workers AI returned no image data");
+        } catch(error) {
+          console.error(JSON.stringify({message:"Cloudflare image fallback failed",error:error instanceof Error?error.message:"unknown"}));
+        }
+      }
+      return fail(primaryFailure+" The backup image service is also unavailable right now. Please try again later.",502);
     }
     if(url.pathname==="/api/studio/video"){
       if(!env.VIDEO_API_URL || !env.VIDEO_API_KEY) return fail("Video provider is not configured yet.",503);
