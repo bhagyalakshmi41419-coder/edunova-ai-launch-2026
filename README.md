@@ -4,7 +4,7 @@ EduNova AI is a responsive AI learning and creative workspace founded by Himakar
 
 ## Included experiences
 
-- **AI workspace** — multi-chat dashboard with 12 specialist modes: Study, Coding, Writing, Research, Math, Language, Document, Presentation, Creative, Data, Career and Debate AI; local chat history and chat search.
+- **AI workspace** — multi-chat dashboard with 16 specialist modes: Study, Coding, Writing, Research, Math, Language, Document, Presentation, Creative, Data, Career, Debate, Quiz, Flashcards, Study Planner and Science Lab AI; local chat history and chat search.
 - **Nova OS** — futuristic command center with an app library, quick notes, appearance preferences and shortcuts, layered on top of the existing workspace.
 - **Nova Hub** — central launcher for Study Camera, Exam Simulator, Image Studio, Video Studio, Learning Universe, voice controls and offline tools.
 - **Workspace preferences** — Violet, Ocean and Emerald accent themes, comfortable/large/compact reading layouts, and reduced-motion preference.
@@ -52,13 +52,13 @@ The Worker now supports a self-hosted, open-weight model server as the preferred
 
 Until `EDUNOVA_INFERENCE_URL` is configured, the existing provider path remains available during migration so the current site is not intentionally taken offline. Once the self-hosted endpoint is configured, chat requests use EduNova Core only and do not silently switch to the legacy providers.
 
-This code change does not provision GPU hardware, download model weights, or train a model. Those require a separately provisioned GPU host, a model selection whose licence permits the intended use, deployment of an inference server, and ongoing capacity/budget management. A single EduNova API does not mean unlimited usage or zero hosting cost.
+This code change does not provision GPU hardware, download model weights, or train a model. Those require a separately provisioned GPU host, a model selection whose licence permits the intended use, deployment of an inference server, and ongoing capacity/budget management. A single EduNova API does not mean unlimited usage or zero hosting cost. No hosted AI service can promise infinite free compute: provider quotas, model-host capacity, rate limits and operating costs apply. EduNova should show clear usage status and use a documented fair-use policy rather than advertise unlimited access.
 
 Recommended initial deployment: a suitable instruction-tuned open-weight model served with vLLM on a GPU host. Start with a modest model and benchmark latency, context length, quality and concurrency before selecting larger hardware. Fine-tuning is a later stage after collecting consented, privacy-safe educational examples and evaluation tests.
 
 ## AI configuration
 
-The specialist chat modes and Study Camera routes use the OpenAI Responses API. The modes are focused instruction profiles over the configured model, not 12 separately trained models. Configure these Cloudflare Worker secrets/variables:
+The specialist chat modes and Study Camera routes use the configured AI provider. The current compatibility path uses the OpenAI Responses API. The modes are focused instruction profiles over the configured model, not 12 separately trained models. Configure these Cloudflare Worker secrets/variables:
 
 - Secret: `OPENAI_API_KEY` — required for AI chat, Study Camera and image generation.
 - Variable (optional): `CHAT_MODEL` — defaults to `gpt-4.1-mini`.
