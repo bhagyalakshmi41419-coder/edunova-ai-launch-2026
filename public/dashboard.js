@@ -88,6 +88,13 @@ function render(){
  const info=document.createElement("span");info.textContent=c.busy?"Working on your answer…":"Chats are saved in this browser on this device."; $("dashStatus").append(info);
  $("dashCompose").querySelector('button[type="submit"]').disabled=!!c.busy;area.scrollTop=area.scrollHeight;
 }
+
+// GPT-style left navigation: switch the active assistant mode from the sidebar.
+const featureGroup=document.createElement("div");featureGroup.id="dashFeatureNav";
+const featureHeading=document.createElement("h3");featureHeading.textContent="Explore EduNova";featureGroup.append(featureHeading);
+const features=[["✦","AI Chat","Study AI"],["📚","Study AI","Study AI"],["🌐","Web & Research","Research AI"],["🧪","Science Virtual Lab","Science Lab AI"],["∑","Math AI","Math AI"],["💻","Coding AI","Coding AI"],["✍️","Writing Studio","Writing AI"],["🎨","Creative Studio","Creative AI"],["📄","Documents","Document AI"],["📊","Presentations","Presentation AI"],["🗣️","Languages","Language AI"],["🎯","Career Guidance","Career AI"]];
+features.forEach(([icon,label,mode])=>{const b=document.createElement("button");b.type="button";b.className="dash-feature";b.textContent=icon+"  "+label;b.addEventListener("click",()=>{const c=current();if(!c)return;c.mode=mode;save();render();root.classList.remove("sideopen");$("dashPrompt").focus()});featureGroup.append(b)});
+$("dashSide").insertBefore(featureGroup,$("dashSide").querySelector("h3:nth-of-type(1)")?.nextSibling||$("dashHistory"));
 $("dashNew").onclick=newChat;$("dashPlus").onclick=newChat;$("dashToggle").onclick=()=>root.classList.toggle("sideopen");
 $("dashSearch").addEventListener("input",()=>render());
 $("dashClearHistory").onclick=()=>{if(!chats.length||!confirm("Delete every saved EduNova dashboard chat from this device?"))return;chats=[];active=null;save();newChat()};
