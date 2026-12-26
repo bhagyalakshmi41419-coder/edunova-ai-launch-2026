@@ -351,8 +351,28 @@ async function studio(request, env, url) {
     if(url.pathname==="/api/studio/image"){
       if(!env.OPENAI_API_KEY) return fail("Image generation needs an API key.",503);
       const r=await fetch("https://api.openai.com/v1/images/generations",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+env.OPENAI_API_KEY},body:JSON.stringify({model:env.IMAGE_MODEL||"gpt-image-1",prompt,size:"1024x1024",n:1})});
-      const d=await r.json();
-      if(!r.ok) return fail("Image generation failed. Check API access and billing.",502);
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok) {
+        const providerMessage = typeof d?.error?.message === "string"
+          ? d.error.message.replace(/sk-[A-Za-z0-9_-]+/g, "[redacted]").slice(0, 240)
+          : "The image provider rejected the request.";
+        const guidance = r.status===401
+          ? "Check the API key configured in the Worker."
+          : r.status===403
+            ? "Check image-model access and project permissions."
+            : r.status===429
+              ? "The image API quota or rate limit was reached."
+              : r.status===400
+                ? "Check the image model and request settings."
+                : "Check the provider status and Worker configuration.";
+        console.error(JSON.stringify({
+          message: "EduNova image generation provider failed",
+          provider: "openai",
+          upstreamStatus: r.status,
+          upstreamCode: d?.error?.code || d?.error?.type || "unknown"
+        }));
+        return fail(`Image provider error (${r.status}): ${providerMessage} ${guidance}`,502);
+      }
       const b64=d.data?.[0]?.b64_json;
       if(!b64) return fail("No image returned.",502);
       return Response.json({image:"data:image/png;base64,"+b64},{headers});
