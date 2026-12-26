@@ -521,7 +521,7 @@ async function studyCamera(request, env, url) {
     let body;
     try { body=JSON.parse(raw); } catch { return fail("Invalid JSON request body."); }
     const {image,question=""}=body;
-    if(typeof image!=="string" || !/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image)) return fail("Choose a JPG, PNG or WebP image.");
+    if(typeof image!=="string" || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image)) return fail("Choose a JPG, PNG or WebP image.");
     if(typeof question!=="string" || question.length>1000) return fail("Invalid question.");
 
     let primaryFailure="The primary vision provider is unavailable.";
@@ -541,7 +541,7 @@ async function studyCamera(request, env, url) {
         });
         const d=await r.json().catch(()=>({}));
         if(r.ok) {
-          const reply=(d.output||[]).filter(x=>x.type==="message").flatMap(x=>x.content||[]).filter(x=>x.type==="output_text").map(x=>x.text).join("\\n");
+          const reply=(d.output||[]).filter(x=>x.type==="message").flatMap(x=>x.content||[]).filter(x=>x.type==="output_text").map(x=>x.text).join("\n");
           if(reply) return Response.json({reply,provider:"primary"},{headers:{"Cache-Control":"no-store"}});
           primaryFailure="The primary vision provider returned an empty explanation.";
         } else {
