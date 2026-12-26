@@ -1,0 +1,41 @@
+/* EduNova AI — Premium Universe theme */
+:root{color-scheme:dark;--eu-bg:#070a16;--eu-panel:#10172a;--eu-panel2:#151f36;--eu-line:#283957;--eu-text:#f4f7ff;--eu-muted:#a2b1cc;--eu-violet:#9b8cff;--eu-cyan:#69dce8}
+html{background:var(--eu-bg);scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% -18%,#30366d 0,transparent 42%),radial-gradient(ellipse at 5% 48%,#123b55 0,transparent 30%),radial-gradient(ellipse at 96% 62%,#34205c 0,transparent 28%),var(--eu-bg)!important;color:var(--eu-text)!important}
+.app{max-width:1320px!important;padding:18px clamp(12px,3vw,36px) 34px!important}
+header{position:sticky;top:10px;z-index:50;padding:12px 16px!important;border:1px solid #b8c9ff24!important;border-radius:19px!important;background:#0b1222d9!important;backdrop-filter:blur(22px);box-shadow:0 14px 44px #0006!important}
+.brand{color:#f5f7ff!important;font-size:19px!important;letter-spacing:-.45px}.logo{border:1px solid #b9baff44;box-shadow:0 0 25px #8174ff55!important}
+.status{background:#102a31!important;border:1px solid #28616a!important;color:#a9f3e5!important}
+.status:before{background:#55e0bb!important;box-shadow:0 0 12px #55e0bb!important}
+.install-app,.offline-action,.send,#dashCompose button,#dashNew{background:linear-gradient(120deg,#8175f5,#477fc9)!important;border:1px solid #b9b0ff55!important;box-shadow:0 8px 25px #635eea35!important;color:white!important}
+main{max-width:1060px!important;margin:48px auto 0!important}
+.hero{min-height:250px!important;position:relative;overflow:hidden;display:flex!important;flex-direction:column;align-items:center!important;justify-content:center!important;text-align:center!important;padding:38px 28px!important;margin-bottom:25px!important;border:1px solid #b8c9ff2b!important;border-radius:28px!important;background:linear-gradient(125deg,#111d37ed,#171a3bed 58%,#211b43ed)!important;box-shadow:0 26px 80px #0006, inset 0 1px #ffffff0d!important}
+.hero:before{content:"";position:absolute;width:420px;height:420px;right:-90px;top:-245px;border-radius:50%;background:radial-gradient(circle,#8e86ff70,transparent 68%);pointer-events:none}
+.hero:after{content:"";position:absolute;width:280px;height:280px;left:-130px;bottom:-215px;border:1px solid #65dce844;border-radius:50%;box-shadow:0 0 0 26px #65dce80b,0 0 0 54px #65dce808;pointer-events:none}
+.orb{width:58px!important;height:58px!important;margin:0 auto 17px!important;border-radius:19px!important;background:linear-gradient(145deg,#d6d2ff,#8278ff 55%,#39b9c9)!important;color:#fff;box-shadow:0 0 38px #8278ff70!important;font-size:27px!important;z-index:1}
+.hero h1{max-width:760px;font-size:clamp(35px,5.6vw,60px)!important;line-height:1.04!important;letter-spacing:-2.6px!important;color:#f7f8ff!important;z-index:1}
+.hero p{max-width:650px;color:#b5c3df!important;font-size:15px!important;line-height:1.7!important;z-index:1}
+.quick-start{justify-content:center!important;gap:10px!important;margin:0 0 21px!important}
+.quick-start button,.tool-tab,.fresh-chat,#dashboard button,#dashMode,#novaHubPanel button{background:#121e34!important;color:#dce8ff!important;border:1px solid #354968!important;border-radius:13px!important;box-shadow:0 4px 16px #0002!important;transition:transform .18s,border-color .18s,background .18s}
+.quick-start button{padding:11px 16px!important}.quick-start button:hover,.tool-tab:hover,.fresh-chat:hover,#dashboard button:hover{transform:translateY(-2px);background:#202c4a!important;border-color:#8f8aff!important}
+.offline-pill{background:#102b2b!important;border:1px solid #28635c!important;color:#a9f0df!important}
+.tool-tabs{justify-content:center}
+.tool-tab.active,#dashboard button.sel{background:#25294d!important;border-color:#918aff!important;color:#f1efff!important}
+.offline-panel,.chat-shell,#dashboard{background:linear-gradient(145deg,#111a2d,#0c1424)!important;border:1px solid #2c405f!important;border-radius:22px!important;box-shadow:0 22px 65px #0005!important;color:#f4f7ff!important}
+.offline-panel{padding:22px!important}.offline-panel h2{color:#f5f7ff!important}.offline-panel p,.offline-note,.hint{color:#9eafca!important}
+.offline-panel input,.offline-panel textarea,.offline-panel select,.composer textarea,#dashSearch{background:#0a1221!important;border:1px solid #334765!important;color:#f4f7ff!important}
+.offline-panel input:focus,.offline-panel textarea:focus,.composer textarea:focus{border-color:#8f8aff!important;box-shadow:0 0 0 3px #8175f522!important}
+.mode{background:linear-gradient(145deg,#15223a,#101a2c)!important;border:1px solid #2c405f!important;border-radius:18px!important;color:#f5f7ff!important}
+.mode strong{color:#f5f7ff!important}.mode small{color:#a3b3ce!important}
+.mode:hover,.mode.active{background:linear-gradient(145deg,#27345b,#182944)!important;border-color:#918aff!important;box-shadow:0 12px 32px #6b67e52b!important}
+.chat-shell{overflow:hidden!important}.composer{padding:16px!important}.composer textarea{border-radius:16px!important}.send{border-radius:15px!important}
+.message.user,#dashMessages .message.user{background:linear-gradient(135deg,#7469e8,#3f80bd)!important;color:#fff!important}
+.message.assistant,#dashMessages .message.assistant{background:#17243a!important;border:1px solid #304665!important;color:#edf3ff!important}
+.welcome{color:#9eafca!important}footer{color:#8192af!important}footer strong{color:#c5c9ff!important}
+#dashboard{min-height:calc(100vh - 110px)!important}#dashSide{background:#0e192b!important;border-right:1px solid #ffffff16!important}#dashSide h3{color:#b9c8e1!important}#dashMain{color:#edf3ff!important}#dashTabs{border-color:#ffffff1c!important}#dashCompose{background:#101c30!important;border:1px solid #344967!important}#dashPrompt{color:#f5f7ff!important}#dashWelcome h1{color:#f5f7ff!important}#dashWelcome p{color:#a6b6d0!important}
+.nova-mark{background:#25264d!important;color:#c8c3ff!important;border:1px solid #625cb4!important}#novaHub{background:linear-gradient(120deg,#7770ed,#327fae)!important;color:white!important}
+#novaHubOverlay{background:#030817b8!important;backdrop-filter:blur(10px)!important}#novaHubPanel{background:#101a2d!important;color:#edf3ff!important;border:1px solid #3a4d70!important}#novaHubPanel button.primary{background:#625ee0!important;color:#fff!important}
+.nh-kicker{color:#9eabff!important}.nh-head h2,.nh-card h3,.nh-section h3{color:#f4f7ff!important}.nh-sub,.nh-card p,.nh-note{color:#a4b4ce!important}.nh-search,.nh-card,.nh-setting{background:#0c1526!important;border-color:#2c405e!important;color:#edf3ff!important}
+@media(max-width:760px){.app{padding:10px!important}header{top:6px;padding:10px 12px!important;border-radius:16px!important}.brand{font-size:16px!important}main{margin-top:25px!important}.hero{min-height:225px!important;padding:28px 19px!important;border-radius:22px!important}.hero h1{font-size:clamp(34px,9vw,47px)!important;letter-spacing:-1.8px!important}.hero p{font-size:13px!important}.quick-start{justify-content:flex-start!important;overflow-x:auto;flex-wrap:nowrap;padding:2px 1px 8px}.quick-start button{white-space:nowrap}.mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.mode{min-height:100px!important;padding:14px!important}#dashboard{min-height:calc(100vh - 82px)!important;border-radius:17px!important}#dashMain{padding:10px!important}}
+@media(max-width:420px){.header-actions{gap:5px!important}.fresh-chat,.install-app{font-size:11px!important;padding:8px 10px!important}.hero{padding:24px 16px!important}.hero h1{font-size:33px!important}.mode{padding:12px!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
