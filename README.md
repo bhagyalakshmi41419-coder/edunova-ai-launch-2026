@@ -28,6 +28,12 @@ EduNova AI is a responsive AI learning and creative workspace founded by Himakar
 - `worker.js` — server-side AI API routes and bounded request validation
 - `wrangler.jsonc` — Cloudflare Worker and static asset configuration
 
+## Self-hosted model deployment kit
+
+The initial EduNova Core GPU deployment kit is in `deploy/edunova-core/`. It targets Qwen3.5-4B with SGLang, uses a private localhost-only model port, and documents the Cloudflare Worker connection. The Worker disables Qwen3.5 thinking mode for ordinary direct replies and streams generated tokens to the browser.
+
+This is deployment preparation only. No GPU host has been provisioned and no self-hosted model endpoint is configured yet. The existing chat provider remains active until the secure model endpoint is tested and connected.
+
 ## Faster chat responses
 
 When the self-hosted inference endpoint supports OpenAI-compatible Server-Sent Events, EduNova relays generated tokens to the browser as they arrive. The workspace renders each token progressively rather than waiting for the complete answer. The chat request keeps a shorter recent context window and uses a moderate output cap to reduce unnecessary generation. The endpoint can still return a normal JSON completion if streaming is not supported.
