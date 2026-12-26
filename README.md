@@ -10,7 +10,7 @@ EduNova AI is a responsive AI learning and creative workspace founded by Himakar
 - **Workspace preferences** — Violet, Ocean and Emerald accent themes, comfortable/large/compact reading layouts, and reduced-motion preference.
 - **Conversation portability** — export chat history as JSON and import a validated backup. Imports are merged with existing chats rather than replacing them.
 - **Study Camera** — upload a textbook or worksheet image and ask for an explanation.
-- **Creative Studio** — image generation through the configured image model and optional video-provider integration.
+- **Creative Studio** — image generation tries the configured primary image provider and can fall back to Cloudflare Workers AI when the AI binding and model capacity are available; video generation remains optional and requires a compatible video-provider integration.
 - **Learning Universe** — study planner, flashcards, focus timer, discovery, language practice and a sandboxed Code Lab.
 - **Offline tools** — device-local revision notes and procedural artwork (not an offline AI image model).
 - **Installable PWA** — app manifest and service-worker caching for the app shell.
@@ -113,5 +113,5 @@ The current app does not claim unlimited usage, cloud-synced accounts, or guaran
 - `OpenAI API key is not configured`: verify `OPENAI_API_KEY` is set as a Worker secret.
 - AI request errors: check the key, model access, account quota and Worker logs. Never share secret values.
 - Homepage not found: verify `public/index.html` is included in the deployment.
-- Image generation errors: check image model access and billing.
+- Image generation tries the primary image provider, then the configured Cloudflare Workers AI image model. Both services have their own quotas, availability and possible charges; if both fail, the app shows a retry message. Check Worker AI binding/model availability and provider configuration.
 - Video generation unavailable: configure both video-provider settings.
