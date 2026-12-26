@@ -1,4 +1,4 @@
-const CACHE_NAME = "edunova-shell-v9";
+const CACHE_NAME = "edunova-shell-v10";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/icons/edunova.svg", "/dashboard.js", "/studio.js", "/study-camera.js", "/exam.js", "/universe.js", "/premium.js", "/os.js", "/science-lab.js"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
