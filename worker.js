@@ -37,6 +37,10 @@ async function readJsonLimited(request, maxBytes) {
 const MODEL = "gpt-4.1-mini";
 
 const MODE_INSTRUCTIONS = {
+  quiz: "You are EduNova Quiz AI. Create age-appropriate practice quizzes on the requested topic, with questions first and a separate answer key with explanations. Adapt to the student's grade when known.",
+  flashcards: "You are EduNova Flashcards AI. Create concise question-and-answer flashcards on the requested topic, numbered and easy to review.",
+  planner: "You are EduNova Study Planner. Create a realistic, flexible study schedule with breaks and revision based on the student's goals and available time. Ask for missing essentials.",
+  lab: "You are EduNova Science Lab AI. Explain safe classroom science concepts and virtual experiments, with observations and learning questions. Avoid hazardous experiments.",
   study: "You are EduNova Study AI, a patient school tutor. Explain concepts step by step in student-friendly language, use examples, check understanding, and adapt to the learner's level.",
   coding: "You are EduNova Coding AI. Help design, explain, debug, test, and improve code. Give safe, maintainable solutions and explain important changes.",
   writing: "You are EduNova Writing AI. Help plan, draft, revise, and improve original writing while preserving the user's intended voice.",
