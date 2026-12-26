@@ -179,19 +179,19 @@ export default {
               stream: true
             })
           });
-          const inferenceResult = await inferenceResponse.json();
           if (inferenceResponse.ok && inferenceResponse.headers.get("content-type")?.includes("text/event-stream") && inferenceResponse.body) {
             // Relay generated tokens so the workspace can display the answer immediately.
             return new Response(inferenceResponse.body, {
               status: 200,
               headers: {
+                ...headers,
                 "Content-Type": "text/event-stream; charset=utf-8",
                 "Cache-Control": "no-cache, no-transform",
-                "X-Accel-Buffering": "no",
-                ...headers
+                "X-Accel-Buffering": "no"
               }
             });
           }
+          const inferenceResult = await inferenceResponse.json().catch(() => ({}));
           if (inferenceResponse.ok) {
             reply = inferenceResult?.choices?.[0]?.message?.content || "";
           } else {
