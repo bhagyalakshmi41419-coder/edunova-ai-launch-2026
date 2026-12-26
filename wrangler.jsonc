@@ -4,6 +4,7 @@
   "name": "edunova-ai-launch-2026",
   "main": "worker.js",
   "compatibility_date": "2026-12-25",
+  "ai": { "binding": "AI" },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
