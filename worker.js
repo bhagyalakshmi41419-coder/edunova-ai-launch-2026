@@ -175,7 +175,11 @@ export default {
                 ...input
               ],
               max_tokens: 800,
-              temperature: 0.45,
+              temperature: 0.7,
+              top_p: 0.8,
+              top_k: 20,
+              presence_penalty: 1.5,
+              chat_template_kwargs: { enable_thinking: false },
               stream: true
             })
           });
