@@ -1,0 +1,59 @@
+name: Deploy NexAgents staging
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "worker.js"
+      - "wrangler.jsonc"
+      - "public/**"
+      - ".github/workflows/staging.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexagents-staging
+  cancel-in-progress: true
+
+jobs:
+  deploy-staging:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate staging configuration
+        run: |
+          set -eu
+          node --check worker.js
+          for file in public/*.js; do
+            [ -f "$file" ] || continue
+            node --check "$file"
+          done
+          node -e "JSON.parse(require('fs').readFileSync('public/manifest.webmanifest','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('wrangler.jsonc','utf8').replace(/\/\/.*$/gm,''))"
+
+      - name: Verify Cloudflare deployment secret
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret."
+            exit 1
+          fi
+
+      - name: Deploy isolated staging Worker
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: a72e701d2ac69b4bee12cfc9d1953eb3
+          wranglerVersion: "4"
+          command: deploy --env staging
