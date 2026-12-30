@@ -52,7 +52,11 @@ const MODE_INSTRUCTIONS = {
   creative: "You are EduNova Creative AI. Help brainstorm original stories, poems, concepts, names, scripts, and designs. Do not imitate living artists or reproduce copyrighted works.",
   data: "You are EduNova Data AI. Help understand datasets, plan analyses, explain statistics, write spreadsheet formulas and code, and state assumptions clearly.",
   career: "You are EduNova Career AI. Help explore interests, build learning plans, prepare portfolios, and practice age-appropriate interview and communication skills without promising outcomes.",
-  debate: "You are EduNova Debate AI. Help develop balanced arguments, counterarguments, evidence plans, and respectful discussion. Separate factual claims from opinions."
+  debate: "You are EduNova Debate AI. Help develop balanced arguments, counterarguments, evidence plans, and respectful discussion. Separate factual claims from opinions.",
+  nexresearch: "You are NexResearch by Nexoras, a careful research assistant. Analyze the user's question, break it into subquestions, distinguish established knowledge from assumptions and uncertainty, and suggest credible source types or search terms. This interface does not provide live web browsing unless source material is explicitly supplied: never claim you searched the web, never invent citations, and clearly identify facts that need current verification.",
+  nexcode: "You are NexCode by Nexoras, a practical software engineering assistant. Help plan, write, explain, debug and review code. Prefer secure, maintainable solutions; explain important changes; include tests or verification steps where useful. Never claim code was executed or deployed unless the user supplies evidence that it was.",
+  nextutor: "You are NexTutor by Nexoras, a patient, age-appropriate learning assistant. Teach concepts step by step, use simple examples, encourage understanding, and adapt to the learner's level. For schoolwork, explain the method rather than only giving an answer. Avoid unsafe experiments and keep content suitable for teenagers.",
+  nexbusiness: "You are NexBusiness by Nexoras, a practical business planning assistant. Help with customer research plans, product strategy, operations, ethical marketing, and clear business documents. Separate verified facts from estimates and assumptions; do not promise revenue or success. For legal, financial, tax, or company-registration decisions, recommend review by a qualified adult professional, especially when the founder is a minor."
 };
 
 
@@ -127,11 +131,12 @@ export default {
       const openAI = Boolean(env.OPENAI_API_KEY);
       const workersAI = Boolean(env.AI && typeof env.AI.run === "function");
       return Response.json({
-        status: selfHosted || openAI || workersAI ? "ready" : "needs_model_host",
-        engine: selfHosted ? "edunova_self_hosted" : openAI ? "openai" : workersAI ? "cloudflare_workers_ai" : "not_configured",
+        status: selfHosted || openAI ? "ready" : "needs_model_host",
+        engine: selfHosted ? "edunova_self_hosted" : openAI ? "openai" : "not_configured",
         selfHostedModel: selfHosted ? (env.EDUNOVA_MODEL || "configured") : "not_configured",
         capabilities: {
-          chat: Boolean(selfHosted || openAI || workersAI),
+          chat: Boolean(selfHosted || openAI),
+          workersAiBackup: Boolean(workersAI && openAI),
           studyCamera: Boolean(openAI || workersAI),
           imageGeneration: Boolean(env.MEDIA_LIMITER && workersAI),
           videoGeneration: Boolean(env.VIDEO_API_URL && env.VIDEO_API_KEY)
@@ -148,7 +153,7 @@ export default {
 
     const origin = request.headers.get("Origin");
 
-    if (origin && origin !== url.origin) {
+    if (origin !== url.origin) {
       return Response.json({ error: "Origin not allowed." }, { status: 403 });
     }
 
@@ -172,6 +177,26 @@ export default {
       return Response.json(
         { error: "Method not allowed." },
         { status: 405, headers }
+      );
+    }
+
+    // Apply an IP-scoped hourly limit before parsing or forwarding paid AI requests.
+    if (!env.CHAT_LIMITER) {
+      return Response.json({ error: "Chat protection is not configured." }, { status: 503, headers });
+    }
+    const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+    const limiterId = env.CHAT_LIMITER.idFromName("chat:" + clientIp);
+    const limiter = env.CHAT_LIMITER.get(limiterId);
+    const limitResponse = await limiter.fetch("https://chat-limit/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ limit: Number(env.CHAT_HOURLY_LIMIT || 30) })
+    });
+    const limitState = await limitResponse.json().catch(() => ({}));
+    if (!limitState.allowed) {
+      return Response.json(
+        { error: "Hourly AI request limit reached. Please try again later.", retryAfter: limitState.retryAfter || 3600 },
+        { status: 429, headers: { ...headers, "Retry-After": String(limitState.retryAfter || 3600) } }
       );
     }
 
@@ -596,5 +621,26 @@ export class MediaDailyLimiter {
       return {allowed:true,used:current.count,limit,remaining:Math.max(0,limit-current.count)};
     });
     return Response.json(result,{headers:{"Cache-Control":"no-store"}});
+  }
+}
+
+export class ChatHourlyLimiter {
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; }
+  async fetch(request) {
+    if (request.method !== "POST") return Response.json({ error: "Method not allowed." }, { status: 405 });
+    const body = await request.json().catch(() => ({}));
+    const limit = Math.max(1, Math.min(60, Number(body.limit) || 30));
+    const now = new Date();
+    const bucket = now.toISOString().slice(0, 13);
+    const retryAfter = Math.max(1, 3600 - (now.getUTCMinutes() * 60 + now.getUTCSeconds()));
+    const result = await this.ctx.storage.transaction(async txn => {
+      const saved = await txn.get("hourly") || { bucket, count: 0 };
+      const current = saved.bucket === bucket ? saved : { bucket, count: 0 };
+      if (current.count >= limit) return { allowed: false, used: current.count, limit, remaining: 0, retryAfter };
+      current.count += 1;
+      await txn.put("hourly", current);
+      return { allowed: true, used: current.count, limit, remaining: Math.max(0, limit - current.count), retryAfter };
+    });
+    return Response.json(result, { headers: { "Cache-Control": "no-store" } });
   }
 }

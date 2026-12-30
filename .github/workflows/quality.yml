@@ -33,3 +33,5 @@ jobs:
         run: |
           node -e "JSON.parse(require('fs').readFileSync('public/manifest.webmanifest','utf8'))"
           node -e "JSON.parse(require('fs').readFileSync('wrangler.jsonc','utf8').replace(/\/\/.*$/gm,''))"
+      - name: Run Worker security smoke tests
+        run: node --test tests/*.test.mjs

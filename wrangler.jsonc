@@ -6,13 +6,38 @@
   "compatibility_date": "2026-12-25",
   "ai": { "binding": "AI" },
   "durable_objects": {
-    "bindings": [{ "name": "MEDIA_LIMITER", "class_name": "MediaDailyLimiter" }]
+    "bindings": [
+      { "name": "MEDIA_LIMITER", "class_name": "MediaDailyLimiter" },
+      { "name": "CHAT_LIMITER", "class_name": "ChatHourlyLimiter" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MediaDailyLimiter"] }],
-  "vars": { "IMAGE_DAILY_LIMIT": "3", "VIDEO_DAILY_LIMIT": "1" },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["MediaDailyLimiter"] },
+    { "tag": "v2", "new_sqlite_classes": ["ChatHourlyLimiter"] }
+  ],
+  "vars": { "IMAGE_DAILY_LIMIT": "3", "VIDEO_DAILY_LIMIT": "1", "CHAT_HOURLY_LIMIT": "30" },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
+  },
+  "env": {
+    "staging": {
+      "name": "edunova-ai-launch-2026-staging",
+      "workers_dev": true,
+      "ai": { "binding": "AI" },
+      "durable_objects": {
+        "bindings": [
+          { "name": "MEDIA_LIMITER", "class_name": "MediaDailyLimiter" },
+          { "name": "CHAT_LIMITER", "class_name": "ChatHourlyLimiter" }
+        ]
+      },
+      "assets": {
+        "directory": "./public",
+        "binding": "ASSETS",
+        "run_worker_first": ["/api/*"]
+      },
+      "vars": { "IMAGE_DAILY_LIMIT": "3", "VIDEO_DAILY_LIMIT": "1", "CHAT_HOURLY_LIMIT": "30", "ENVIRONMENT": "staging" }
+    }
   }
 }
