@@ -152,7 +152,7 @@ export default {
 
     const origin = request.headers.get("Origin");
 
-    if (origin && origin !== url.origin) {
+    if (origin !== url.origin) {
       return Response.json({ error: "Origin not allowed." }, { status: 403 });
     }
 
@@ -176,6 +176,26 @@ export default {
       return Response.json(
         { error: "Method not allowed." },
         { status: 405, headers }
+      );
+    }
+
+    // Apply an IP-scoped hourly limit before parsing or forwarding paid AI requests.
+    if (!env.CHAT_LIMITER) {
+      return Response.json({ error: "Chat protection is not configured." }, { status: 503, headers });
+    }
+    const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+    const limiterId = env.CHAT_LIMITER.idFromName("chat:" + clientIp);
+    const limiter = env.CHAT_LIMITER.get(limiterId);
+    const limitResponse = await limiter.fetch("https://chat-limit/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ limit: Number(env.CHAT_HOURLY_LIMIT || 30) })
+    });
+    const limitState = await limitResponse.json().catch(() => ({}));
+    if (!limitState.allowed) {
+      return Response.json(
+        { error: "Hourly AI request limit reached. Please try again later.", retryAfter: limitState.retryAfter || 3600 },
+        { status: 429, headers: { ...headers, "Retry-After": String(limitState.retryAfter || 3600) } }
       );
     }
 
@@ -600,5 +620,26 @@ export class MediaDailyLimiter {
       return {allowed:true,used:current.count,limit,remaining:Math.max(0,limit-current.count)};
     });
     return Response.json(result,{headers:{"Cache-Control":"no-store"}});
+  }
+}
+
+class ChatHourlyLimiter {
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; }
+  async fetch(request) {
+    if (request.method !== "POST") return Response.json({ error: "Method not allowed." }, { status: 405 });
+    const body = await request.json().catch(() => ({}));
+    const limit = Math.max(1, Math.min(60, Number(body.limit) || 30));
+    const now = new Date();
+    const bucket = now.toISOString().slice(0, 13);
+    const retryAfter = Math.max(1, 3600 - (now.getUTCMinutes() * 60 + now.getUTCSeconds()));
+    const result = await this.ctx.storage.transaction(async txn => {
+      const saved = await txn.get("hourly") || { bucket, count: 0 };
+      const current = saved.bucket === bucket ? saved : { bucket, count: 0 };
+      if (current.count >= limit) return { allowed: false, used: current.count, limit, remaining: 0, retryAfter };
+      current.count += 1;
+      await txn.put("hourly", current);
+      return { allowed: true, used: current.count, limit, remaining: Math.max(0, limit - current.count), retryAfter };
+    });
+    return Response.json(result, { headers: { "Cache-Control": "no-store" } });
   }
 }
