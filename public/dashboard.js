@@ -94,6 +94,7 @@ const featureGroup=document.createElement("div");featureGroup.id="dashFeatureNav
 const featureHeading=document.createElement("h3");featureHeading.textContent="Explore EduNova";featureGroup.append(featureHeading);
 const features=[["✦","AI Chat","Study AI"],["📚","Study AI","Study AI"],["🌐","Web & Research","Research AI"],["🧪","Science Lab AI","Science Lab AI"],["📝","Quiz Generator","Quiz AI"],["🗂","Flashcards","Flashcards AI"],["📅","Study Planner","Study Planner AI"],["∑","Math AI","Math AI"],["💻","Coding AI","Coding AI"],["✍️","Writing Studio","Writing AI"],["🎨","Creative Studio","Creative AI"],["📄","Documents","Document AI"],["📊","Presentations","Presentation AI"],["🗣️","Languages","Language AI"],["🎯","Career Guidance","Career AI"]];
 features.forEach(([icon,label,mode])=>{const b=document.createElement("button");b.type="button";b.className="dash-feature";b.textContent=icon+"  "+label;b.addEventListener("click",()=>{const c=current();if(!c)return;c.mode=mode;save();render();root.classList.remove("sideopen");$("dashPrompt").focus()});featureGroup.append(b)});
+const nexAgentsLink=button("🤖  NexAgents",()=>{window.location.href="/agents.html"});nexAgentsLink.className="dash-feature";featureGroup.append(nexAgentsLink);
 $("dashSide").insertBefore(featureGroup,$("dashSide").querySelector("h3:nth-of-type(1)")?.nextSibling||$("dashHistory"));
 $("dashNew").onclick=newChat;$("dashPlus").onclick=newChat;$("dashToggle").onclick=()=>root.classList.toggle("sideopen");
 $("dashSearch").addEventListener("input",()=>render());
