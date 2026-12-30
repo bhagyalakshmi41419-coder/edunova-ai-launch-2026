@@ -624,7 +624,7 @@ export class MediaDailyLimiter {
   }
 }
 
-class ChatHourlyLimiter {
+export class ChatHourlyLimiter {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; }
   async fetch(request) {
     if (request.method !== "POST") return Response.json({ error: "Method not allowed." }, { status: 405 });
