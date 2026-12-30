@@ -4,6 +4,7 @@ EduNova AI is a responsive AI learning and creative workspace founded by Himakar
 
 ## Included experiences
 
+- **NexAgents by Nexoras** — a unified agent hub with NexResearch, NexCode, NexTutor and NexBusiness, using the existing server-side AI gateway and device-local conversation history.
 - **AI workspace** — multi-chat dashboard with 16 specialist modes: Study, Coding, Writing, Research, Math, Language, Document, Presentation, Creative, Data, Career, Debate, Quiz, Flashcards, Study Planner and Science Lab AI; local chat history and chat search.
 - **Nova OS** — futuristic command center with an app library, quick notes, appearance preferences and shortcuts, layered on top of the existing workspace.
 - **Nova Hub** — central launcher for Study Camera, Exam Simulator, Image Studio, Video Studio, Learning Universe, voice controls and offline tools.
@@ -18,6 +19,7 @@ EduNova AI is a responsive AI learning and creative workspace founded by Himakar
 ## Project structure
 
 - `public/index.html` — responsive app shell and metadata
+- `public/agents.html`, `public/nexagents.css`, `public/nexagents.js` — NexAgents hub and agent conversations
 - `public/dashboard.js` — multi-chat workspace
 - `public/premium.js` — Nova Hub, preferences, keyboard shortcuts and backup import/export
 - `public/studio.js` — voice controls and image/video studio interface
@@ -115,3 +117,8 @@ The current app does not claim unlimited usage, cloud-synced accounts, or guaran
 - Homepage not found: verify `public/index.html` is included in the deployment.
 - Image generation tries the primary image provider, then the configured Cloudflare Workers AI image model. Both services have their own quotas, availability and possible charges; if both fail, the app shows a retry message. Check Worker AI binding/model availability and provider configuration.
 - Video generation unavailable: configure both video-provider settings.
+
+
+## NexAgents MVP
+
+NexAgents is an agent hub inside the workspace. Each agent uses a dedicated server-side instruction profile through the existing `POST /api/chat` gateway; they are specialized assistants, not separately trained models or autonomous background agents. NexResearch does not claim live browsing in this route. Agent conversation history is stored locally in the current browser. The feature is an MVP and still needs deployment, provider-backed testing, accessibility review and abuse/rate-limit review before public launch.
