@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Meet NexAgents by Nexoras: research, coding, learning and business assistants in one workspace.">
+  <title>NexAgents | Nexoras</title>
+  <link rel="stylesheet" href="/nexagents.css">
+  <script src="/nexagents.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Back to workspace"><span class="brand-mark">N</span><span><strong>NEXAGENTS</strong><small>by NEXORAS</small></span></a>
+      <div class="top-actions"><span class="status"><i></i> AI workspace</span><a class="back-link" href="/">← Workspace</a></div>
+    </header>
+    <main>
+      <section class="intro">
+        <p class="eyebrow">ONE HUB · FOUR SPECIALISTS</p>
+        <h1>Meet your <span>AI team.</span></h1>
+        <p class="intro-copy">Choose a specialist, describe the task, and work through it in one place. Each agent uses the Nexoras assistant gateway.</p>
+      </section>
+      <section class="agent-grid" aria-label="Choose an agent">
+        <button class="agent-card" type="button" data-agent="nexresearch">
+          <span class="agent-icon research-icon">⌕</span><span class="agent-name">NexResearch</span>
+          <span class="agent-desc">Explore questions, structure research and evaluate evidence.</span><span class="agent-cta">Open agent →</span>
+        </button>
+        <button class="agent-card" type="button" data-agent="nexcode">
+          <span class="agent-icon code-icon">&lt;/&gt;</span><span class="agent-name">NexCode</span>
+          <span class="agent-desc">Plan, write, explain, debug and review software.</span><span class="agent-cta">Open agent →</span>
+        </button>
+        <button class="agent-card" type="button" data-agent="nextutor">
+          <span class="agent-icon tutor-icon">✦</span><span class="agent-name">NexTutor</span>
+          <span class="agent-desc">Learn concepts step by step with clear examples.</span><span class="agent-cta">Open agent →</span>
+        </button>
+        <button class="agent-card" type="button" data-agent="nexbusiness">
+          <span class="agent-icon business-icon">↗</span><span class="agent-name">NexBusiness</span>
+          <span class="agent-desc">Shape product ideas, plans, operations and strategy.</span><span class="agent-cta">Open agent →</span>
+        </button>
+      </section>
+      <section class="workspace" id="agentWorkspace" aria-label="Agent conversation" hidden>
+        <div class="workspace-head">
+          <div><p class="eyebrow">ACTIVE SPECIALIST</p><h2 id="activeAgentName">NexResearch</h2><p id="activeAgentDescription"></p></div>
+          <button class="secondary-btn" id="newChat" type="button">＋ New task</button>
+        </div>
+        <div class="messages" id="messages" aria-live="polite" aria-relevant="additions text">
+          <div class="empty-state"><span>✦</span><h3>What would you like to work on?</h3><p>Give your agent a clear goal and any useful context.</p></div>
+        </div>
+        <form class="composer" id="composer">
+          <label class="sr-only" for="prompt">Describe your task</label>
+          <textarea id="prompt" rows="2" maxlength="8000" placeholder="Message your agent…" required></textarea>
+          <button class="send-btn" id="sendBtn" type="submit" aria-label="Send message">↑</button>
+        </form>
+        <p class="privacy-note">Chats are saved in this browser on this device. AI requests are processed by the configured provider.</p>
+        <p class="status-line" id="statusLine" role="status"></p>
+      </section>
+      <footer><span>NEXORAS</span><span>Useful AI, built with purpose.</span></footer>
+    </main>
+  </div>
+</body>
+</html>
