@@ -131,11 +131,12 @@ export default {
       const openAI = Boolean(env.OPENAI_API_KEY);
       const workersAI = Boolean(env.AI && typeof env.AI.run === "function");
       return Response.json({
-        status: selfHosted || openAI || workersAI ? "ready" : "needs_model_host",
-        engine: selfHosted ? "edunova_self_hosted" : openAI ? "openai" : workersAI ? "cloudflare_workers_ai" : "not_configured",
+        status: selfHosted || openAI ? "ready" : "needs_model_host",
+        engine: selfHosted ? "edunova_self_hosted" : openAI ? "openai" : "not_configured",
         selfHostedModel: selfHosted ? (env.EDUNOVA_MODEL || "configured") : "not_configured",
         capabilities: {
-          chat: Boolean(selfHosted || openAI || workersAI),
+          chat: Boolean(selfHosted || openAI),
+          workersAiBackup: Boolean(workersAI && openAI),
           studyCamera: Boolean(openAI || workersAI),
           imageGeneration: Boolean(env.MEDIA_LIMITER && workersAI),
           videoGeneration: Boolean(env.VIDEO_API_URL && env.VIDEO_API_KEY)
